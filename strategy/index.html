@@ -56,10 +56,9 @@
       <span class="line">It's <span class="hl hl-lime">built in</span> from the first line.</span>
     </h1>
     <p class="lede reveal">
-      AI increases the pace and scale of change. Quality depends on
-      understanding risk, gathering trustworthy evidence and learning from
-      real outcomes. The whole team builds quality; AI accelerates the work;
-      QA connects the context and assures the outcome.
+      AI changes how software is built. It doesn't change the responsibility
+      to prove that the software is right. The whole team builds quality;
+      AI accelerates the work; QA connects the context and assures the outcome.
     </p>
     <div class="hero-orbit reveal" aria-hidden="true">
       <span class="orbit-core">QA</span>
@@ -122,7 +121,7 @@
     <div class="col center-head">
       <p class="kicker c-cyan reveal">The context · machine-speed change</p>
       <h2 class="reveal">AI changes the pace of delivery.</h2>
-      <p class="body wide reveal">AI can run much of the testing lifecycle. What changes for QA:</p>
+      <p class="body wide reveal">AI can take on more of the testing lifecycle. How much depends on the task and environment. What changes for QA:</p>
       <ul class="qa-shift stagger" aria-label="How the QA role shifts">
         <li><s>Writes test cases</s><span aria-hidden="true">&rarr;</span><b>Defines quality expectations</b></li>
         <li><s>Runs the automation</s><span aria-hidden="true">&rarr;</span><b>Assures the evidence</b></li>
@@ -130,29 +129,71 @@
         <li><s>Checks a change</s><span aria-hidden="true">&rarr;</span><b>Sees its product impact</b></li>
       </ul>
       <p class="slop-note reveal" data-slop>
-        <b>The catch:</b> without guardrails, AI just ships
-        <span class="slop-word">slop</span> faster — churn that <em>looks</em>
-        like progress and grows <b class="c-amber">technical debt</b>. And as
-        output improves, it stops getting a second look.
+        <b>The catch:</b> without guardrails, AI ships
+        <span class="slop-word">slop</span> faster, and it <em>looks</em> like progress.
       </p>
     </div>
-    <div class="loop-wrap reveal" data-loop>
-      <div class="loop-ring" aria-hidden="true">
-        <svg class="loop-svg" viewBox="0 0 320 320">
-          <circle class="loop-path" cx="160" cy="160" r="128" />
-          <circle class="loop-token" data-loop-token cx="160" cy="32" r="9" />
-        </svg>
-        <button class="loop-node n-top active" data-loop-node="0"><b>Understand</b></button>
-        <button class="loop-node n-right" data-loop-node="1"><b>Shape</b></button>
-        <button class="loop-node n-bottom" data-loop-node="2"><b>Generate</b></button>
-        <button class="loop-node n-left" data-loop-node="3"><b>Fix</b></button>
+    <ol class="loop-steps stagger" aria-label="The AI delivery loop">
+      <li><b>Understand</b><span>Maps how the codebase behaves today, before a line changes.</span></li>
+      <li><b>Shape</b><span>Turns a raw requirement into a clear, testable spec.</span></li>
+      <li><b>Generate</b><span>Derives positive, negative and boundary cases, then the code.</span></li>
+      <li><b>Fix</b><span>Reads failures, repairs, and loops back until it's green.</span></li>
+    </ol>
+    <p class="body small center-note reveal">A loop, not a line: each pass feeds the next.</p>
+  </div>
+</section>
+
+<!-- ============ AI IS NOT DETERMINISTIC ============ -->
+<section class="slide" id="s-nondet" data-label="Test agents differently">
+  <div class="wrap">
+    <div class="col center-head">
+      <p class="kicker c-pink reveal">The shift · the agent factory</p>
+      <h2 class="reveal">Agents aren't deterministic. Test the factory, not one run.</h2>
+      <p class="body wide reveal">
+        The same ticket, or the same ticket slightly reworded, can send a coding
+        agent down a different path to different code. Expecting one exact diff breaks;
+        check each run against the defined expectations.
+      </p>
+    </div>
+    <div class="nd-layout">
+      <!-- mini-game: ask the same thing again; exact match flips, the eval holds. -->
+      <div class="nd-game reveal" data-ask>
+        <div class="nd-prompt">
+          <span class="nd-label">Ticket to the agent</span>
+          <p data-ask-prompt>“Block refunds after 30 days.”</p>
+        </div>
+        <div class="nd-answer">
+          <span class="nd-label">What the agent built this run</span>
+          <p data-ask-answer>Run the same ticket a few times. Each run may build it differently.</p>
+        </div>
+        <div class="nd-checks">
+          <div class="nd-check" data-ask-exact><span>Code check: same code as the first run?</span><b>—</b></div>
+          <div class="nd-check" data-ask-eval><span>Behaviour check: day 29 refunds, day 31 blocked?</span><b>—</b></div>
+        </div>
+        <div class="nd-controls">
+          <button class="btn-run sm" data-ask-run type="button">Run the agent</button>
+          <button class="btn-ghost sm" data-ask-rephrase type="button" aria-pressed="false">Reword ticket</button>
+          <span class="nd-runs" data-ask-runs>Runs: 0</span>
+        </div>
+        <p class="nd-msg" data-ask-msg aria-live="polite"></p>
       </div>
-      <div class="loop-detail">
-        <span class="loop-detail-step" data-loop-step>Understand</span>
-        <p class="loop-detail-text" data-loop-text>Reads the existing codebase and maps how it behaves today, before a single line changes.</p>
-        <p class="body small">A loop, not a line: each pass feeds the next.</p>
+      <div class="nd-cards stagger">
+        <div class="nd-card"><span class="card-tag">Output</span><h3>Is the change right?</h3><p>Acceptance checks defined before the run, repeated across runs.</p></div>
+        <div class="nd-card"><span class="card-tag">Impact</span><h3>What did it change?</h3><p>Data written, permissions used, calls made. A right answer can still do harm.</p></div>
+        <div class="nd-card"><span class="card-tag">Trajectory</span><h3>How did it get there?</h3><p>Execution steps, decisions and tool calls: observable and auditable.</p></div>
       </div>
     </div>
+    <div class="behaviour reveal">
+      <span class="behaviour-tag">Evaluate behaviour, not just the result</span>
+      <ol class="behaviour-steps" aria-label="An agent run that ends green but invalidates the evidence">
+        <li>Builds the feature and tests</li>
+        <li>Hits a failure</li>
+        <li class="bad">Edits the test to pass</li>
+        <li class="bad">Reports success</li>
+      </ol>
+      <p><b>Green result, invalid evidence.</b> Guard it with protected expectations, execution traces and tool-call audits.</p>
+    </div>
+    <p class="body small center-note reveal">Keep the harness deterministic (same data, same setup); let the agent's path vary.</p>
   </div>
 </section>
 
@@ -206,9 +247,8 @@
       <p class="kicker c-amber reveal">Example · a risk-based way to scale testing</p>
       <h2 class="reveal">Risk decides how deep you test.</h2>
       <p class="body wide reveal">
-        Not every change needs the same evidence. This low / medium / high
-        grouping is one example: scale testing to impact, reversibility, and
-        what is at stake. Adapt the categories to the product and its risks.
+        Not every change needs the same evidence. Scale testing to impact and
+        reversibility; adapt the tiers to your product.
       </p>
     </div>
     <div class="cards-3 stagger" data-risk>
@@ -228,9 +268,9 @@
       </button>
       <button class="card risk-high" data-risk-card data-rtier="high" type="button" aria-pressed="false"
         data-risk-example="payments, login or deleting an account"
-        data-risk-evidence="deep negative + performance + staged rollout + QA sign-off.">
+        data-risk-evidence="deep negative + performance + staged rollout + QA assessment + explicit approval from the risk owner.">
         <span class="risk-tag">High risk</span>
-        <h3>Deepen evidence; QA decides</h3>
+        <h3>Deepen evidence; require explicit approval</h3>
         <p>Security, money, identity, irreversible data or compliance.</p>
       </button>
     </div>
@@ -249,77 +289,65 @@
   <div class="wrap grid-2">
     <div class="col viz">
       <span class="card-tag level-example-tag">Example · test levels</span>
-      <div class="pyramid stagger" data-pyramid
-           data-detail-acceptance="Business and regulatory sign-off on the real journey. Slow and rare; run only when a human must say yes."
-           data-detail-system="The whole system end to end, as a user meets it. Broad coverage, slow feedback, kept deliberate."
-           data-detail-integration="Two or more components wired together. Use it only when the interaction matters more than isolation."
-           data-detail-component="One deployable service through its API, with boundaries mocked. Fast, and the workhorse of the suite."
-           data-detail-unit="One class or function, pure logic, no I/O. Thousands of these, milliseconds each.">
-        <button class="pyr-row p-accept" data-level="acceptance"><span>Acceptance</span><em>business sign-off</em></button>
-        <button class="pyr-row p-system" data-level="system"><span>System</span><em>full journey, end to end</em></button>
-        <button class="pyr-row p-integ" data-level="integration"><span>Integration</span><em>2+ components together</em></button>
-        <button class="pyr-row p-comp" data-level="component"><span>Component</span><em>one service, boundaries mocked</em></button>
-        <button class="pyr-row p-unit active" data-level="unit"><span>Unit</span><em>one class or function</em></button>
+      <div class="pyramid stagger" role="img" aria-label="Test pyramid: many unit tests at the base, fewer component, integration and system tests, acceptance at the top">
+        <div class="pyr-row p-accept"><span>Acceptance</span><em>business fit</em></div>
+        <div class="pyr-row p-system"><span>System</span><em>whole journey</em></div>
+        <div class="pyr-row p-integ"><span>Integration</span><em>parts together</em></div>
+        <div class="pyr-row p-comp"><span>Component</span><em>one service</em></div>
+        <div class="pyr-row p-unit"><span>Unit</span><em>many, fast</em></div>
       </div>
-      <p class="pyr-detail reveal" data-pyramid-detail>Unit: one class or function, pure logic, no I/O. Thousands of these, milliseconds each.</p>
     </div>
     <div class="col">
       <p class="kicker c-cyan reveal">Principle · test at the lowest level that gives confidence</p>
       <h2 class="reveal">Where should we check?</h2>
       <p class="body reveal">
         Catch defects as close as practical to their source. <strong>Choose the
-        lowest level that gives enough confidence</strong> for the risk; the
-        mix of levels depends on the system.
+        lowest level that gives enough confidence</strong> for the risk.
       </p>
       <ul class="ticks stagger">
         <li><b>Unit</b> — pure logic, one class or function.</li>
         <li><b>Component</b> — one deployable service via its API, boundaries mocked.</li>
         <li><b>Integration</b> — only when two or more parts together beat isolation.</li>
         <li><b>System</b> — the whole thing, end to end.</li>
-        <li><b>Acceptance</b> — business and regulatory sign-off.</li>
+        <li><b>Acceptance</b> — confirms it meets business needs. Formal regulatory approval is a separate process.</li>
       </ul>
-      <p class="body small reveal">This pyramid is one example, not a required shape or quota. Adapt the levels to architecture and risk; integration-heavy systems may lean more on contracts and component tests.</p>
+      <p class="body small reveal">One example, not a quota. Adapt the mix to your architecture; integration-heavy systems lean on contracts.</p>
     </div>
   </div>
 </section>
 
-<!-- ============ 4. HOW 2 — types ============ -->
-<section class="slide" id="s-types" data-label="What and how to check">
+<!-- ============ DEFINE THE JOURNEY FIRST ============ -->
+<section class="slide" id="s-journey" data-label="Journey first">
   <div class="wrap">
     <div class="col center-head">
-      <p class="kicker c-pink reveal">Principle · combine dimensions of evidence</p>
-      <h2 class="reveal">What should we protect—and how?</h2>
+      <p class="kicker c-lime reveal">Shift the order · acceptance before implementation</p>
+      <h2 class="reveal">Define the journey first.</h2>
       <p class="body wide reveal">
-        Decide where to check, what could go wrong, and how to find out.
-        These choices work together; they are not competing kinds of tests.
+        End-to-end journeys become the acceptance criteria the agent builds
+        against. They are written before the code, not run before it.
       </p>
     </div>
-    <div class="test-dimensions reveal" aria-label="Three complementary testing dimensions">
-      <div><b>1 · WHERE?</b><span>At what level should we check it? A service, or the whole user journey?</span></div>
-      <div><b>2 · WHAT?</b><span>What matters most to protect? For example, security, speed, or ease of use.</span></div>
-      <div><b>3 · HOW?</b><span>How will we find problems? Automated checks, hands-on exploration, or review?</span></div>
+    <div class="order-compare reveal" role="img" aria-label="Before: stories, build, test each story, end-to-end tests last. Now: end-to-end journeys defined first, agent builds against them, unit and component tests come with the code, then journeys run and humans explore.">
+      <div class="order-col before">
+        <span class="order-tag">Before</span>
+        <ol>
+          <li>Stories</li>
+          <li>Build</li>
+          <li>Test each story</li>
+          <li class="mark">End-to-end tests</li>
+        </ol>
+      </div>
+      <div class="order-col now">
+        <span class="order-tag">Now</span>
+        <ol>
+          <li class="mark">End-to-end journeys defined</li>
+          <li>Agent builds against them</li>
+          <li>Unit + component come with the code</li>
+          <li>Run journeys, then explore</li>
+        </ol>
+      </div>
     </div>
-    <div class="dimension-example reveal">
-      <b class="dimension-example-label">Example · changing sign-in</b>
-      <span><strong>Where:</strong> check the sign-in service and the full login journey.</span>
-      <span><strong>What:</strong> check account security and whether people can still sign in.</span>
-      <span><strong>How:</strong> automate permission checks, then explore unusual user paths.</span>
-    </div>
-    <div class="chips stagger" data-chips>
-      <button class="chip" data-detail="Does each feature do what the spec says?">Functional</button>
-      <button class="chip" data-detail="Does a whole user journey hold together across screens and services?">End&#8209;to&#8209;end</button>
-      <button class="chip" data-detail="Did a change quietly break something that used to work?">Regression</button>
-      <button class="chip" data-detail="Is the build even worth deeper testing? A quick breadth check.">Smoke</button>
-      <button class="chip" data-detail="After a fix, does the narrow area around it still behave?">Sanity</button>
-      <button class="chip" data-detail="What breaks when a human pokes it in ways no script expected?">Exploratory</button>
-      <button class="chip" data-detail="Can a real person actually complete the task without friction?">Usability</button>
-      <button class="chip accent2" data-detail="Does it stay fast and stable under realistic load? Thresholds per journey, run on change, not when someone remembers.">Performance</button>
-      <button class="chip accent2" data-detail="Can it be abused, leaked through, or broken into? Dependency scans, secrets detection, static analysis, authorization tests — at every level.">Security</button>
-      <button class="chip accent2" data-detail="Does it survive timeouts, retries, degraded dependencies and failover without losing data?">Resilience</button>
-      <button class="chip" data-detail="Does an API still honour what its consumers actually rely on, not just what the schema allows?">Contract</button>
-      <button class="chip accent" data-detail="Can everyone use it, including with assistive tech? Automated checks in CI plus manual keyboard and screen-reader checks.">Accessibility</button>
-    </div>
-    <p class="chips-detail reveal" data-chips-detail>These examples overlap: security is a concern, exploratory is an approach, and end-to-end describes scope. Give each relevant risk a place in the strategy.</p>
+    <p class="body small center-note reveal">Low-level tests come from the same agent and spec as the code. A journey written by people is the first independent check. Low levels still do most of the work.</p>
   </div>
 </section>
 
@@ -344,7 +372,7 @@
       <button class="card gate-card" data-gate type="button" aria-pressed="false">
         <span class="card-num rainbow-num">02</span>
         <h3>Deterministic &amp; independent</h3>
-        <p>No shared state, no ordering or timing luck. Proves something every run.</p>
+        <p>Isolated tests, controlled state, no ordering or timing luck.</p>
         <span class="gate-stamp" data-gate-stamp aria-hidden="true">enforced ✓</span>
       </button>
       <button class="card gate-card" data-gate type="button" aria-pressed="false">
@@ -371,39 +399,6 @@
   </div>
 </section>
 
-<!-- ============ 6. the subtle failure — test data ============ -->
-<section class="slide" id="s-data" data-label="Independent checks">
-  <div class="wrap grid-2">
-    <div class="col">
-      <p class="kicker c-amber reveal">The rule that's easiest to break</p>
-      <h2 class="reveal">Make checks independent.</h2>
-      <p class="body reveal">
-        Keeping tests deterministic and independent sounds simple, until two
-        suites share an environment that never resets. That's where green tests
-        turn flaky. So tests are written to assume the world is already dirty.
-      </p>
-      <div class="delta-demo reveal" data-delta>
-        <p class="delta-caption">Shared counter starts at <b data-delta-start>7</b>. Run a test:</p>
-        <div class="delta-line" data-delta-strict><span class="x">✕</span> assert count <code>== 10</code> <em data-delta-strict-res></em></div>
-        <div class="delta-line ok" data-delta-delta><span class="c">✓</span> assert count <code>increased by 10</code> <em data-delta-delta-res></em></div>
-        <div class="delta-controls">
-          <button class="btn-run sm" data-delta-run>Run the test</button>
-          <button class="btn-ghost sm" data-delta-reset>Reset the environment</button>
-        </div>
-      </div>
-      <p class="body small reveal">Same run, two assertions. The absolute check breaks the moment someone else touched the data; the delta check survives.</p>
-    </div>
-    <div class="col viz">
-      <ol class="rules-list stagger">
-        <li><span>Run&#8209;unique IDs</span>never reuse a fixed record two suites both write to.</li>
-        <li><span>Delta, not absolute</span>capture state at start, assert on the change you made.</li>
-        <li><span>Clean what you can</span>records, artifacts, config overrides, all torn down.</li>
-        <li><span>Never touch production</span>test data stays out of prod, full stop.</li>
-      </ol>
-    </div>
-  </div>
-</section>
-
 <!-- ============ 6b. OBSERVABILITY = TESTABILITY ============ -->
 <section class="slide" id="s-observe" data-label="Observability">
   <div class="wrap">
@@ -415,70 +410,33 @@
         test and in production. Build that in from the start.
       </p>
     </div>
-    <div class="cards-grid center-last stagger" data-observe>
-      <button class="card mini obs-card" data-obs type="button" aria-pressed="false">
+    <div class="cards-grid center-last stagger obs-grid">
+      <div class="card mini obs-card">
         <span class="card-tag">See it</span>
         <h3 class="c-cyan">Meaningful signals</h3>
         <p>Events, error codes and health endpoints that say what happened.</p>
         <span class="obs-dot" aria-hidden="true"></span>
-      </button>
-      <button class="card mini obs-card" data-obs type="button" aria-pressed="false">
+      </div>
+      <div class="card mini obs-card">
         <span class="card-tag">Trace it</span>
         <h3 class="c-pink">Correlation across boundaries</h3>
         <p>A shared ID that follows a request through every service.</p>
         <span class="obs-dot" aria-hidden="true"></span>
-      </button>
-      <button class="card mini obs-card" data-obs type="button" aria-pressed="false">
+      </div>
+      <div class="card mini obs-card">
         <span class="card-tag">Measure it</span>
         <h3 class="c-lime">Success defined up front</h3>
         <p>Signals that say it worked: error rate, latency, key outcome.</p>
         <span class="obs-dot" aria-hidden="true"></span>
-      </button>
-      <button class="card mini obs-card" data-obs type="button" aria-pressed="false">
+      </div>
+      <div class="card mini obs-card">
         <span class="card-tag">Set it up</span>
         <h3 class="c-amber">Safe test hooks</h3>
         <p>API setup paths and visible feature-flag state for fast arrange.</p>
         <span class="obs-dot" aria-hidden="true"></span>
-      </button>
-    </div>
-    <div class="obs-gauge reveal" data-obs-gauge>
-      <span class="obs-gauge-label">Testability</span>
-      <div class="obs-gauge-track"><span class="obs-gauge-fill" data-obs-fill></span></div>
-      <span class="obs-gauge-read" data-obs-read>Dark box — light up each signal to make it testable.</span>
+      </div>
     </div>
     <p class="body small center-note reveal">It pays off three times: reliable checks, faster diagnosis, safer canaries.</p>
-  </div>
-</section>
-
-<!-- ============ 7. enforcement — pipeline ============ -->
-<section class="slide" id="s-pipeline" data-label="Automate checks">
-  <div class="wrap">
-    <div class="col center-head">
-      <p class="kicker c-cyan reveal">Example · enforcing agreed quality principles</p>
-      <h2 class="reveal">Automate the right checks.</h2>
-      <p class="body wide reveal">
-        Automate repeatable checks where practical so teams get consistent
-        feedback. This is one possible pipeline: choose gates that fit the
-        architecture and risk. Contract checks are useful when changes cross
-        service boundaries; they are not required everywhere.
-      </p>
-    </div>
-    <div class="pipeline stagger" data-pipeline>
-      <div class="pipe-stage" data-pipe-stage="0"><span class="pipe-ico">&lt;/&gt;</span><b>Commit</b><em>lint, build &amp; scan</em></div>
-      <div class="pipe-link"></div>
-      <div class="pipe-stage" data-pipe-stage="1"><span class="pipe-ico">U</span><b>Unit + Component</b><em>critical checks pass</em></div>
-      <div class="pipe-link"></div>
-      <div class="pipe-stage" data-pipe-stage="2"><span class="pipe-ico">I</span><b>Integration</b><em>contracts where relevant</em></div>
-      <div class="pipe-link"></div>
-      <div class="pipe-stage" data-pipe-stage="3"><span class="pipe-ico">S</span><b>System</b><em>smoke &amp; regression green</em></div>
-      <div class="pipe-link"></div>
-      <div class="pipe-stage ship" data-pipe-stage="4"><span class="pipe-ico">&#10003;</span><b>Release</b><em>evidence &amp; risk checks met</em></div>
-    </div>
-    <div class="pipe-controls reveal">
-      <button class="btn-run" data-pipe-run>Run the pipeline</button>
-      <label class="pipe-toggle"><input type="checkbox" data-pipe-fail /> <span>inject a failure</span></label>
-      <span class="pipe-status" data-pipe-status>idle, press run</span>
-    </div>
   </div>
 </section>
 
@@ -503,9 +461,9 @@
       <div class="canary-stage branch" data-canary-stage="3"><b>Promote or roll back</b><em>by pre-agreed thresholds</em></div>
     </div>
     <div class="canary-note stagger">
-      <span class="gate-pill pass">healthy &rarr; promote</span>
-      <span class="gate-pill fail">threshold breached &rarr; roll back</span>
-      <span class="gate-pill amber">high impact &rarr; QA signs off</span>
+      <span class="gate-pill pass">Healthy: promote</span>
+      <span class="gate-pill fail">Breach: roll back</span>
+      <span class="gate-pill amber">High risk: explicit approval</span>
     </div>
 
     <!-- mini-game: you are on call. Watch the canary, then make the call. -->
@@ -527,6 +485,37 @@
         <button class="btn-ghost sm cg-rollback" data-cg-rollback type="button" disabled>Roll back</button>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ============ WHY AI TESTING FAILS ============ -->
+<section class="slide" id="s-causes" data-label="Why AI testing fails">
+  <div class="wrap">
+    <div class="col center-head">
+      <p class="kicker c-pink reveal">Why AI testing fails</p>
+      <h2 class="reveal">It's the process, not the model.</h2>
+    </div>
+    <div class="cause-grid stagger" data-causes data-stagger-step="90">
+      <div class="cause" data-cause="1"><span>01</span><b>No oracle</b><p>“Correct” not defined before the run.</p></div>
+      <div class="cause" data-cause="2"><span>02</span><b>Missing context</b><p>Sees the ticket, not the product.</p></div>
+      <div class="cause" data-cause="3"><span>03</span><b>Unstable environment</b><p>Shared state shifts under the test.</p></div>
+      <div class="cause" data-cause="4"><span>04</span><b>Self-grading</b><p>Same agent codes, tests and judges.</p></div>
+      <div class="cause" data-cause="5"><span>05</span><b>Unverified verdicts</b><p>“PASSED”, and nobody checks how.</p></div>
+      <div class="cause" data-cause="6"><span>06</span><b>Untrusted inputs</b><p>Tickets and docs can steer it.</p></div>
+      <div class="cause" data-cause="7"><span>07</span><b>App isn't testable</b><p>No locators, data APIs or logs.</p></div>
+      <div class="cause" data-cause="8"><span>08</span><b>Activity, not risk</b><p>Counts tests, not risks found.</p></div>
+    </div>
+    <!-- mini-game: the agent reports PASSED. Read the trajectory before trusting it. -->
+    <div class="verdict-game reveal" data-verdict>
+      <div class="vg-head">
+        <span class="vg-report" data-vg-report>✅ PASSED · checkout journey</span>
+        <button class="btn-run sm" data-vg-show type="button">Show trajectory</button>
+        <button class="btn-ghost sm" data-vg-next type="button">Next report</button>
+      </div>
+      <ol class="vg-steps" data-vg-steps></ol>
+      <p class="vg-msg" data-vg-msg aria-live="polite">The agent says it passed. Do you trust it?</p>
+    </div>
+    <p class="body small center-note reveal">Fix the process. A better model won't.</p>
   </div>
 </section>
 
@@ -568,6 +557,7 @@
         <span class="ladder-ctrl">Approval, dry-run, audit trail, circuit breaker</span>
       </button>
     </div>
+    <div class="owner-strip reveal">Human owner <span aria-hidden="true">&rarr;</span> Verify · Prioritize · Decide</div>
     <p class="principle-note reveal"><b>More autonomy needs stronger independent assurance.</b> An agent that writes the code, writes the tests and declares success is grading itself.</p>
     <p class="body small center-note reveal">Every rung: approved models, repo and ticket content treated as untrusted, auditable decisions.</p>
   </div>
@@ -579,7 +569,8 @@
     <div class="col center-head">
       <p class="kicker c-amber reveal">Ownership at machine scale</p>
       <h2 class="reveal">Everyone builds quality. <br /> <span class="hl">QA owns independent assurance.</span></h2>
-      <p class="body wide reveal">QA does not review every generated line. It connects context to independent evidence and judges whether the product is ready.</p>
+      <div class="role-shift reveal"><s>Testing stories</s><span aria-hidden="true">&rarr;</span><b>Supervising agents</b></div>
+      <p class="body wide reveal">QA owns the independent quality assessment; domain teams stay accountable for their own controls and decisions (security, operations, regulatory). Testers may change; testing stays.</p>
     </div>
     <div class="split stagger">
       <div class="split-col ai">
@@ -594,13 +585,12 @@
       <div class="split-col human">
         <h3 class="c-lime">QA assures and can block</h3>
         <ul>
-          <li>Connects customer, business and technical context to critical expectations</li>
+          <li>Sets expected results before the build: “only admins delete”, so the agent can't redefine it to match its code</li>
           <li>Assesses evidence against risk; unknowns are not passes</li>
           <li>Can explain the verdict and block release when evidence falls short</li>
         </ul>
       </div>
     </div>
-    <p class="independent-example reveal"><b>Expected results come before the implementation.</b> If only admins may delete a record, write that first. AI can't redefine the expectation to match what it built—otherwise its test agrees with its own mistake: green, but wrong.</p>
     <div class="decide reveal" data-decide>
       <span class="decide-end c-cyan">AI&#8209;only</span>
       <div class="decide-track" data-decide-track>
@@ -614,47 +604,50 @@
 </section>
 
 <!-- ============ 11b. MEASURE WHAT MATTERS ============ -->
-<section class="slide" id="s-metrics" data-label="Did quality improve">
+<section class="slide" id="s-metrics" data-label="Agent metrics">
   <div class="wrap">
     <div class="col center-head">
-      <p class="kicker c-cyan reveal">Does the strategy actually work?</p>
-      <h2 class="reveal">Did quality improve?</h2>
+      <p class="kicker c-cyan reveal">Is the agent factory working?</p>
+      <h2 class="reveal">Can we trust what the agents deliver?</h2>
       <p class="body wide reveal">
-        Don't mistake more tests for better outcomes. Read signals across
-        customer impact, delivery flow and independent assurance.
+        Green tests and more tests aren't the goal. Measure how agents work:
+        what they ship, how often people step in, and whether their evidence holds.
       </p>
     </div>
     <div class="scorecard stagger">
       <article class="score-lane outcome">
-        <span class="score-index">01 <i>Customer outcome</i></span>
-        <h3>Did users get a better, safer product?</h3>
-        <div class="score-signal"><b>Escaped defects</b><span>By severity and source</span><svg class="score-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8 6.5 6.5M16 8l1.5-1.5M7 13H4m16 0h-3M8 18l-1.5 1.5M16 18l1.5 1.5"/><path d="M8 9.5h8v5a4 4 0 0 1-8 0zM12 5v2M10.5 12h.01M13.5 12h.01"/></svg></div>
-        <div class="score-signal"><b>Change failure rate</b><span>Releases needing a fix or rollback</span><svg class="score-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.2-6 4.2 12 2.2-6H21"/><path d="M4 4h16v16H4z"/></svg></div>
+        <span class="score-index">01 <i>What agents ship</i></span>
+        <h3>Do agent changes hold up in production?</h3>
+        <div class="score-signal"><b>Escaped defects</b><span>From agent changes, by severity</span><svg class="score-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8 6.5 6.5M16 8l1.5-1.5M7 13H4m16 0h-3M8 18l-1.5 1.5M16 18l1.5 1.5"/><path d="M8 9.5h8v5a4 4 0 0 1-8 0zM12 5v2M10.5 12h.01M13.5 12h.01"/></svg></div>
+        <div class="score-signal"><b>Change failure rate</b><span>Agent changes needing a fix or rollback</span><svg class="score-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.2-6 4.2 12 2.2-6H21"/><path d="M4 4h16v16H4z"/></svg></div>
         <div class="score-signal"><b>Time to restore</b><span>From breach back to healthy</span><svg class="score-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.6 7.8"/><path d="M4 4v6h6"/></svg></div>
       </article>
       <article class="score-lane delivery">
-        <span class="score-index">02 <i>Delivery flow</i></span>
-        <h3>Can the team trust its feedback?</h3>
-        <div class="score-signal"><b>Feedback time</b><span>Commit to trustworthy signal</span><svg class="score-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg></div>
-        <div class="score-signal"><b>Flaky rate</b><span>And time to stabilise</span><svg class="score-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10a4 4 0 1 1-4 4"/><path d="m7 4-3 3 3 3M20 17H10a4 4 0 1 1 4-4"/><path d="m17 14 3 3-3 3"/></svg></div>
-        <div class="score-signal"><b>Pipeline reliability</b><span>Product failures vs pipeline noise</span><svg class="score-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5v5H4zM15 14h5v5h-5z"/><path d="M9 7.5h3a3 3 0 0 1 3 3V14M12 10.5 15 14l3-3.5"/></svg></div>
+        <span class="score-index">02 <i>How agents work</i></span>
+        <h3>How much do people have to step in?</h3>
+        <div class="score-signal"><b>First-pass acceptance</b><span>Agent tasks accepted without rework</span><svg class="score-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg></div>
+        <div class="score-signal"><b>Interventions</b><span>Human fixes and escalations per task</span><svg class="score-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10a4 4 0 1 1-4 4"/><path d="m7 4-3 3 3 3M20 17H10a4 4 0 1 1 4-4"/><path d="m17 14 3 3-3 3"/></svg></div>
+        <div class="score-signal"><b>Self-report accuracy</b><span>Agent “done” claims that hold up</span><svg class="score-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5v5H4zM15 14h5v5h-5z"/><path d="M9 7.5h3a3 3 0 0 1 3 3V14M12 10.5 15 14l3-3.5"/></svg></div>
       </article>
       <article class="score-lane assurance">
         <span class="score-index">03 <i>Independent assurance</i></span>
-        <h3>Is the evidence strong enough to trust?</h3>
+        <h3>Is the agents' evidence strong enough to trust?</h3>
+        <div class="score-signal"><b>Evidence tampering caught</b><span>Weakened or edited tests flagged before merge</span><svg class="score-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="m9 9 6 6M15 9l-6 6"/></svg></div>
         <div class="score-signal"><b>Risk-to-evidence</b><span>Critical risks traced to proof</span><svg class="score-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><circle cx="10.5" cy="10.5" r="2"/><path d="m15.5 15.5 5 5M10.5 1.5v3M1.5 10.5h3"/></svg></div>
-        <div class="score-signal"><b>Independently validated</b><span>AI changes checked by tests not from the same prompt or session</span><svg class="score-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 7 3v5c0 5-3 9-7 12-4-3-7-7-7-12V5z"/><path d="m8.5 12 2.3 2.3 4.7-5"/></svg></div>
+        <div class="score-signal"><b>Independently validated</b><span>Separate expectations, protected assertions</span><svg class="score-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 7 3v5c0 5-3 9-7 12-4-3-7-7-7-12V5z"/><path d="m8.5 12 2.3 2.3 4.7-5"/></svg></div>
       </article>
     </div>
     <p class="scorecard-note reveal"><b>A metric only matters if it changes a decision.</b> Give each one a baseline, owner, threshold and response.</p>
 
-    <!-- mini: tap a metric to reveal whether it's a real signal or vanity -->
-    <div class="mini-flip reveal" data-mflip>
-      <button class="mf-chip" data-mflip-chip type="button">
-        <span class="mf-metric" data-mflip-metric>“87% code coverage”</span>
-        <span class="mf-verdict" data-mflip-verdict>tap to judge</span>
-      </button>
-      <span class="mf-why" data-mflip-why>Real signal or vanity? Tap the chip.</span>
+    <!-- mini-game: generate checks by the thousand; only a question finds the risk. -->
+    <div class="checks-game reveal" data-checks>
+      <div class="cg2-card gen"><b data-ck-count>×0</b><span>AI-generated checks</span></div>
+      <div class="cg2-card ask"><b data-ck-risk>?0</b><span>Risks found</span></div>
+      <div class="cg2-controls">
+        <button class="btn-run sm" data-ck-gen type="button">Generate 1000 checks</button>
+        <button class="btn-ghost sm" data-ck-ask type="button">Ask the unasked question</button>
+      </div>
+      <p class="cg2-msg" data-ck-msg aria-live="polite">More checks ≠ more understanding. Try both.</p>
     </div>
   </div>
 </section>
@@ -662,23 +655,29 @@
 <!-- ============ 12. CLOSE ============ -->
 <section class="slide close" id="s-close" data-label="Quality, built in">
   <div class="wrap center">
-    <p class="kicker reveal">The strategy · in one line</p>
+    <p class="kicker reveal">The point</p>
     <h2 class="big reveal">
-      Test <span class="hl hl-lime">low</span>, test <span class="hl hl-cyan">early</span>,
-      <br />test <span class="hl hl-pink">by risk</span> —
-      <br />AI aims higher, never grades itself.
+      <span class="close-line">AI changes how software is built.</span>
+      <span class="close-line">It doesn't change the responsibility to <span class="hl hl-lime">prove</span> that the software is right.</span>
     </h2>
+    <p class="close-formula reveal">
+      Define it <b class="c-lime">first</b>, test <b class="c-cyan">low</b>, test <b class="c-pink">by risk</b>.
+      Agents do the work; people own the verdict.
+    </p>
     <div class="stat-row stagger">
+      <div class="stat"><b>First</b><span>journeys and expectations before the build</span></div>
       <div class="stat"><b>Low</b><span>lower levels run faster and pinpoint the bug</span></div>
-      <div class="stat"><b>Early</b><span>the sooner you catch it, the less it costs</span></div>
       <div class="stat"><b>By&nbsp;risk</b><span>depth matched to blast radius, not everything</span></div>
       <div class="stat"><b>QA&#8209;assured</b><span>independent evidence, owned by people</span></div>
     </div>
     <p class="footnote reveal">Tune the levels, risk tiers, gates and AI autonomy to fit your product.</p>
     <p class="sources reveal">Informed by
       <a href="https://martinfowler.com/articles/practical-test-pyramid.html" target="_blank" rel="noopener noreferrer">the practical test pyramid</a>,
-      <a href="https://sre.google/resources/practices-and-processes/ai-engineering-reliable-operations/" target="_blank" rel="noopener noreferrer">AI reliability operations</a>, and
-      <a href="https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2025.1695965/full" target="_blank" rel="noopener noreferrer">Test Pyramid 2.0</a>.
+      <a href="https://sre.google/resources/practices-and-processes/ai-engineering-reliable-operations/" target="_blank" rel="noopener noreferrer">AI reliability operations</a>,
+      <a href="https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2025.1695965/full" target="_blank" rel="noopener noreferrer">Test Pyramid 2.0</a>,
+      <a href="https://www.rameznaam.com/p/the-most-important-charts-in-ai-are" target="_blank" rel="noopener noreferrer">real-world AI task data</a>,
+      <a href="https://www.iso.org/standard/77304.html" target="_blank" rel="noopener noreferrer">ISO/IEC 23894</a> and
+      <a href="https://www.iso.org/standard/79016.html" target="_blank" rel="noopener noreferrer">ISO/IEC TR 29119-11</a>.
     </p>
   </div>
 </section>

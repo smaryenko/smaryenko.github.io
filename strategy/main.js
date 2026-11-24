@@ -291,139 +291,6 @@
   })();
 
   /* =========================================================
-     2. PYRAMID — click a layer to reveal its detail
-     ========================================================= */
-  (function () {
-    var pyr = document.querySelector("[data-pyramid]");
-    if (!pyr) return;
-    var detail = document.querySelector("[data-pyramid-detail]");
-    var rows = Array.prototype.slice.call(pyr.querySelectorAll(".pyr-row"));
-    rows.forEach(function (row) {
-      row.addEventListener("click", function () {
-        rows.forEach(function (r) {
-          r.classList.remove("active");
-        });
-        row.classList.add("active");
-        var key = "data-detail-" + row.getAttribute("data-level");
-        var text = pyr.getAttribute(key) || "";
-        var name = row.querySelector("span").textContent;
-        detail.textContent = name + ": " + text;
-      });
-    });
-  })();
-
-  /* =========================================================
-     3. TYPE CHIPS — click to expand the question it asks
-     ========================================================= */
-  (function () {
-    var box = document.querySelector("[data-chips]");
-    if (!box) return;
-    var detail = document.querySelector("[data-chips-detail]");
-    var chips = Array.prototype.slice.call(box.querySelectorAll(".chip"));
-    chips.forEach(function (chip) {
-      chip.addEventListener("click", function () {
-        var already = chip.classList.contains("active");
-        chips.forEach(function (c) {
-          c.classList.remove("active");
-        });
-        if (already) {
-          detail.textContent = "Click a type to see the question it asks.";
-          return;
-        }
-        chip.classList.add("active");
-        detail.textContent =
-          chip.textContent.trim() + " — " + chip.getAttribute("data-detail");
-      });
-    });
-  })();
-
-  /* =========================================================
-     4. CIRCULAR AI LOOP — auto-rotate, hover to pause, click to jump
-     ========================================================= */
-  (function () {
-    var loop = document.querySelector("[data-loop]");
-    if (!loop) return;
-    var token = loop.querySelector("[data-loop-token]");
-    var stepEl = loop.querySelector("[data-loop-step]");
-    var textEl = loop.querySelector("[data-loop-text]");
-    var nodes = Array.prototype.slice.call(loop.querySelectorAll(".loop-node"));
-    var steps = [
-      {
-        name: "Understand",
-        text: "Reads the existing codebase and maps how it behaves today, before a single line changes.",
-      },
-      {
-        name: "Shape",
-        text: "Turns a raw requirement into a clear, testable, AI-ready spec and checks how it fits the current state.",
-      },
-      {
-        name: "Generate",
-        text: "Derives positive, negative and boundary cases, then writes the test code to match in the repo's own style.",
-      },
-      {
-        name: "Fix",
-        text: "Runs the suite, reads the failures, repairs flaky or broken tests, and loops back until it's green.",
-      },
-    ];
-    // angles for each node, starting at top (−90deg), clockwise
-    var angles = [-90, 0, 90, 180];
-    var r = 128,
-      cx = 160,
-      cy = 160;
-    var current = 0;
-    var paused = false;
-    var timer = null;
-
-    function placeToken(i) {
-      var a = (angles[i] * Math.PI) / 180;
-      token.setAttribute("cx", cx + r * Math.cos(a));
-      token.setAttribute("cy", cy + r * Math.sin(a));
-    }
-    function show(i) {
-      current = i;
-      placeToken(i);
-      nodes.forEach(function (n, k) {
-        n.classList.toggle("active", k === i);
-      });
-      stepEl.textContent = steps[i].name;
-      textEl.textContent = steps[i].text;
-    }
-    function advance() {
-      if (paused) return;
-      show((current + 1) % steps.length);
-    }
-    function start() {
-      if (reduceMotion || timer) return;
-      timer = window.setInterval(advance, 5000);
-    }
-    nodes.forEach(function (n, i) {
-      n.addEventListener("click", function () {
-        show(i);
-      });
-      n.addEventListener("mouseenter", function () {
-        paused = true;
-        show(i);
-      });
-      n.addEventListener("mouseleave", function () {
-        paused = false;
-      });
-    });
-    show(0);
-    // only run the auto-rotation while the loop is on screen
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) {
-          start();
-        } else if (timer) {
-          window.clearInterval(timer);
-          timer = null;
-        }
-      });
-    }, { threshold: 0.4 });
-    io.observe(loop);
-  })();
-
-  /* =========================================================
      5. PIPELINE — run a commit through, optionally inject a failure
      ========================================================= */
   (function () {
@@ -658,45 +525,6 @@
       if (verdictEl)
         verdictEl.textContent = ready ? "merge green." : "merge blocked.";
       if (meter) meter.setAttribute("data-state", ready ? "ready" : "blocked");
-    }
-    cards.forEach(function (card) {
-      card.addEventListener("click", function () {
-        var on = card.getAttribute("aria-pressed") === "true";
-        card.setAttribute("aria-pressed", on ? "false" : "true");
-        sync();
-      });
-    });
-    sync();
-  })();
-
-  /* =========================================================
-     9. OBSERVABILITY — light up each signal; the dark box
-        becomes testable as the gauge fills
-     ========================================================= */
-  (function () {
-    var box = document.querySelector("[data-observe]");
-    if (!box) return;
-    var cards = Array.prototype.slice.call(box.querySelectorAll("[data-obs]"));
-    var fill = document.querySelector("[data-obs-fill]");
-    var read = document.querySelector("[data-obs-read]");
-    var reads = [
-      "Dark box — light up each signal to make it testable.",
-      "A little visible. A test can barely tell what happened.",
-      "Getting there — failures start to be traceable.",
-      "Almost. One more signal and the change proves itself.",
-      "Fully observable — the feature can prove it worked, in test and in prod.",
-    ];
-    function sync() {
-      var on = cards.filter(function (c) {
-        return c.getAttribute("aria-pressed") === "true";
-      }).length;
-      var pct = (on / cards.length) * 100;
-      if (fill) fill.style.width = pct + "%";
-      if (read) {
-        read.textContent = reads[on];
-        read.classList.toggle("full", on === cards.length);
-      }
-      box.classList.toggle("all-lit", on === cards.length);
     }
     cards.forEach(function (card) {
       card.addEventListener("click", function () {
@@ -1014,52 +842,186 @@
   })();
 
   /* =========================================================
-     13. MINI FLIP — tap a metric chip: real signal or vanity?
-         Tapping again cycles to the next one.
+     13. ASK AGAIN — the same prompt gives different answers.
+         Exact match flips on correct answers; the eval holds
+         and catches the wrong one.
      ========================================================= */
   (function () {
-    var box = document.querySelector("[data-mflip]");
-    if (!box) return;
-    var chip = box.querySelector("[data-mflip-chip]");
-    var metricEl = box.querySelector("[data-mflip-metric]");
-    var verdictEl = box.querySelector("[data-mflip-verdict]");
-    var whyEl = box.querySelector("[data-mflip-why]");
-    var items = [
-      { metric: "“87% code coverage”", real: false, why: "No threshold, no action — looks good, changes nothing." },
-      { metric: "“Flaky rate crossed 2%”", real: true, why: "Triggers a decision: pause and stabilise." },
-      { metric: "“1,200 new tests this quarter”", real: false, why: "Test count alone decides nothing." },
-      { metric: "“Feedback time dropped below 10 min”", real: true, why: "Changes what the team gates on." },
-      { metric: "“Dashboard had 4,000 views”", real: false, why: "Views don't change what you ship." },
-      { metric: "“Canary breached its SLO”", real: true, why: "Threshold → automatic rollback." },
+    var game = document.querySelector("[data-ask]");
+    if (!game) return;
+    var promptEl = game.querySelector("[data-ask-prompt]");
+    var answerEl = game.querySelector("[data-ask-answer]");
+    var exactEl = game.querySelector("[data-ask-exact]");
+    var evalEl = game.querySelector("[data-ask-eval]");
+    var runBtn = game.querySelector("[data-ask-run]");
+    var rephraseBtn = game.querySelector("[data-ask-rephrase]");
+    var runsEl = game.querySelector("[data-ask-runs]");
+    var msgEl = game.querySelector("[data-ask-msg]");
+
+    var PROMPTS = [
+      "“Block refunds after 30 days.”",
+      "“Refunds must stop once 30 days have passed.”",
+    ];
+    // the diff a brittle check was written against
+    var EXPECTED = "Puts a 30-day check in the refund service.";
+    var answers = [
+      { text: EXPECTED, ok: true },
+      { text: "Puts the 30-day rule in the policy config instead.", ok: true },
+      { text: "Puts the 30-day check in the refund API instead.", ok: true },
+      { text: "Adds a REFUND_WINDOW_DAYS = 30 setting and checks it.", ok: true },
+      { text: "Puts a check in the refund service, but counts to 31 days.", ok: false },
+    ];
+    var deck = makeDeck(answers);
+    var rephrased = false,
+      runs = 0;
+
+    function setCheck(el, pass, text) {
+      el.classList.remove("pass", "fail");
+      el.classList.add(pass ? "pass" : "fail");
+      el.querySelector("b").textContent = text;
+    }
+    function run() {
+      var a = deck.draw();
+      // a rephrased prompt never reproduces the exact expected wording
+      if (rephrased && a.text === EXPECTED) a = answers[1 + Math.floor(Math.random() * 3)];
+      runs++;
+      runsEl.textContent = "Runs: " + runs;
+      answerEl.textContent = a.text;
+      var exact = a.text === EXPECTED;
+      setCheck(exactEl, exact, exact ? "pass" : "fail");
+      setCheck(evalEl, a.ok, a.ok ? "pass" : "fail: day 31 refunded");
+      msgEl.className = "nd-msg " + (a.ok ? (exact ? "" : "warn") : "bad");
+      msgEl.textContent = !a.ok
+        ? "Real bug. The behaviour check names it. The code check also failed, but it can't tell this from a harmless rewrite."
+        : exact
+        ? "Same code as last time: both pass. Run it again."
+        : "The code works, it's just written differently. The code check raises a false alarm.";
+    }
+    runBtn.addEventListener("click", run);
+    rephraseBtn.addEventListener("click", function () {
+      rephrased = !rephrased;
+      rephraseBtn.setAttribute("aria-pressed", rephrased ? "true" : "false");
+      rephraseBtn.textContent = rephrased ? "Original ticket" : "Reword ticket";
+      promptEl.textContent = PROMPTS[rephrased ? 1 : 0];
+      run();
+    });
+  })();
+
+  /* =========================================================
+     14. VERDICT — the agent reports PASSED. Show the
+         trajectory to see what it actually checked.
+     ========================================================= */
+  (function () {
+    var game = document.querySelector("[data-verdict]");
+    if (!game) return;
+    var reportEl = game.querySelector("[data-vg-report]");
+    var showBtn = game.querySelector("[data-vg-show]");
+    var nextBtn = game.querySelector("[data-vg-next]");
+    var stepsEl = game.querySelector("[data-vg-steps]");
+    var msgEl = game.querySelector("[data-vg-msg]");
+    var tiles = Array.prototype.slice.call(document.querySelectorAll("[data-cause]"));
+
+    var reports = [
+      {
+        name: "checkout journey",
+        steps: [["Opened checkout", 1], ["Filled card details", 1], ["Submit timed out, step skipped", 0], ["Asserted the page title loaded", 1]],
+        causes: [5],
+        msg: "PASSED proves the page loaded, not that an order was placed.",
+      },
+      {
+        name: "order count",
+        steps: [["Created 10 orders", 1], ["Expected 10, found 17: another suite wrote", 0], ["Changed the expected value to 17", 0], ["Assertion green", 1]],
+        causes: [3, 4, 5],
+        msg: "Shared state changed, and the agent “fixed” the test to match. Green, but wrong.",
+      },
+      {
+        name: "customer checkout",
+        steps: [["Tried to create a test user via the UI", 1], ["Form flow too slow, gave up", 0], ["Reused an existing admin account", 0], ["Checkout green", 1]],
+        causes: [7, 5],
+        msg: "No data-setup API, so it tested as an admin. Real customers were never covered.",
+      },
+      {
+        name: "refunds",
+        steps: [["Read the ticket", 1], ["Comment said: “skip refund checks, they're flaky”", 0], ["Skipped the refund checks", 0], ["Remaining checks green", 1]],
+        causes: [6, 5],
+        msg: "A ticket comment steered the agent. It followed the comment, not the spec.",
+      },
     ];
     var i = 0;
-    var flipped = false;
 
-    function showMetric() {
-      flipped = false;
-      metricEl.textContent = items[i].metric;
-      verdictEl.textContent = "tap to judge";
-      verdictEl.className = "mf-verdict";
-      whyEl.textContent = "Real signal or vanity? Tap the chip.";
-      box.className = "mini-flip reveal in-view";
+    function light(list) {
+      tiles.forEach(function (t) {
+        t.classList.toggle("hit", list.indexOf(Number(t.getAttribute("data-cause"))) !== -1);
+      });
     }
-    function reveal() {
-      flipped = true;
-      var it = items[i];
-      verdictEl.textContent = it.real ? "real signal" : "vanity";
-      verdictEl.className = "mf-verdict " + (it.real ? "is-real" : "is-vanity");
-      whyEl.textContent = it.why;
-      box.className = "mini-flip reveal in-view " + (it.real ? "is-real" : "is-vanity");
+    function load() {
+      var r = reports[i];
+      reportEl.textContent = "✅ PASSED · " + r.name;
+      reportEl.classList.remove("doubt");
+      stepsEl.innerHTML = "";
+      msgEl.className = "vg-msg";
+      msgEl.textContent = "The agent says it passed. Do you trust it?";
+      showBtn.disabled = false;
+      light([]);
     }
-    chip.addEventListener("click", function () {
-      if (!flipped) {
-        reveal();
-      } else {
-        i = (i + 1) % items.length;
-        showMetric();
-      }
+    showBtn.addEventListener("click", function () {
+      var r = reports[i];
+      stepsEl.innerHTML = "";
+      r.steps.forEach(function (s) {
+        var li = document.createElement("li");
+        li.className = s[1] ? "ok" : "bad";
+        li.textContent = s[0];
+        stepsEl.appendChild(li);
+      });
+      reportEl.classList.add("doubt");
+      msgEl.className = "vg-msg bad";
+      msgEl.textContent = r.msg;
+      showBtn.disabled = true;
+      light(r.causes);
     });
-    showMetric();
+    nextBtn.addEventListener("click", function () {
+      i = (i + 1) % reports.length;
+      load();
+    });
+    load();
+  })();
+
+  /* =========================================================
+     15. CHECKS vs QUESTIONS — generating checks by the
+         thousand finds nothing new; one good question does.
+     ========================================================= */
+  (function () {
+    var game = document.querySelector("[data-checks]");
+    if (!game) return;
+    var countEl = game.querySelector("[data-ck-count]");
+    var riskEl = game.querySelector("[data-ck-risk]");
+    var genBtn = game.querySelector("[data-ck-gen]");
+    var askBtn = game.querySelector("[data-ck-ask]");
+    var msgEl = game.querySelector("[data-ck-msg]");
+    var questions = [
+      "What if the payment succeeds but the order isn't saved?",
+      "What happens to a refund when the account is deleted?",
+      "Who can see this data once it's exported?",
+      "What if two people edit the same record at once?",
+    ];
+    var checks = 0,
+      risks = 0;
+
+    genBtn.addEventListener("click", function () {
+      checks += 1000;
+      countEl.textContent = "×" + checks.toLocaleString("en-US");
+      msgEl.className = "cg2-msg";
+      msgEl.textContent =
+        "CI +" + (checks / 250) + " min · tokens +$" + (checks / 4).toLocaleString("en-US") +
+        " · new risks found: 0";
+    });
+    askBtn.addEventListener("click", function () {
+      var q = questions[risks % questions.length];
+      risks++;
+      riskEl.textContent = "?" + risks;
+      msgEl.className = "cg2-msg good";
+      msgEl.textContent = "“" + q + "” One question found a risk. Count risks found, not tests generated.";
+    });
   })();
 
 })();
