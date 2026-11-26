@@ -2279,3 +2279,143 @@
 	document.addEventListener('site:issue', tryArm);
 	tryArm();
 })();
+
+// Flaky CTA: the hero "Pet Projects" button degrades one step per click
+// (nudge, flicker, lag, glitch fill, dead click, upside-down), then raises a
+// "flaky test detected" marker with two actions. Retry restarts the whole
+// sequence from the next click; Mark as flaky stabilises it for good (logs i28,
+// stays plain on later loads too).
+(() => {
+	const btn = document.getElementById('hero-cta');
+	if (!btn || !window.site) return;
+	const ID = 'i28';
+	if (site.isResolved && site.isResolved(ID)) return; // stabilised: stays plain
+
+	const reduce = () => site.reduceMotion && site.reduceMotion.matches;
+	const target = () => document.querySelector(btn.getAttribute('href'));
+	const go = () => {
+		const t = target();
+		if (!t) return;
+		history.pushState(null, '', btn.getAttribute('href'));
+		t.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth' });
+	};
+	// Restart a one-shot animation class.
+	const play = (cls, ms) => {
+		btn.classList.remove(cls);
+		void btn.offsetWidth;
+		btn.classList.add(cls);
+		setTimeout(() => btn.classList.remove(cls), ms);
+	};
+
+	// Glitch fill: the outline stays put while the fill detaches, shrinks in from
+	// both ends and wobbles with wavy, RGB-fringed edges (fringe comes from the
+	// wrapper's drop-shadows, so it follows the clipped wave).
+	const fill = document.createElement('span');
+	fill.className = 'cta-fill';
+	fill.setAttribute('aria-hidden', 'true');
+	fill.appendChild(document.createElement('span'));
+	btn.prepend(fill);
+	// A clip-path polygon whose left/right edges are sine waves `inset`% in.
+	const wave = (inset, amp, phase) => {
+		const N = 12, L = [], R = [];
+		for (let i = 0; i <= N; i++) {
+			const y = (i / N) * 100;
+			const a = Math.sin((i / N) * Math.PI * 2 + phase) * amp;
+			const b = Math.sin((i / N) * Math.PI * 2 + phase + 2.1) * amp;
+			L.push(`${(inset + a).toFixed(2)}% ${y}%`);
+			R.unshift(`${(100 - inset + b).toFixed(2)}% ${y}%`);
+		}
+		return `polygon(${L.concat(R).join(',')})`;
+	};
+	// The glitched pose is held until the next click (unglitch()).
+	const HOLD = wave(12, 2.5, 3.4);
+	function glitch() {
+		btn.classList.add('is-glitch');
+		const inner = fill.firstChild;
+		inner.style.clipPath = HOLD;
+		if (reduce() || !inner.animate) return;
+		inner.animate([
+			{ clipPath: wave(9, 1.5, 0), translate: '0 0' },
+			{ clipPath: wave(14, 3, 0.4), translate: '1px -2px', offset: 0.2 },
+			{ clipPath: wave(11, 2.5, 1.6), translate: '-1px -2px', offset: 0.45 },
+			{ clipPath: wave(15, 3, 2.8), translate: '0 -1px', offset: 0.7 },
+			{ clipPath: HOLD, translate: '0 0' }
+		], { duration: 1000, easing: 'ease-in-out' });
+	}
+	const unglitch = () => btn.classList.remove('is-glitch');
+
+	let step = 0;        // clicks since the last stable state
+	let graceLeft = 0;   // good clicks granted by Retry
+	let busy = false;    // a delayed click is pending
+	let marker = null;
+
+	function showMarker() {
+		if (marker) return;
+		marker = document.createElement('div');
+		marker.className = 'flaky';
+		marker.setAttribute('role', 'group');
+		marker.setAttribute('aria-label', 'Flaky test detected');
+		marker.innerHTML =
+			'<span class="flaky-icon" tabindex="0" data-tip="Flaky test detected" aria-label="Flaky test detected">' +
+			'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 1.5 21h21z" fill="#facc15" stroke="#a16207" stroke-width="1.2" stroke-linejoin="round"/>' +
+			'<rect x="11" y="9" width="2" height="6.5" rx="1" fill="#1c1917"/><circle cx="12" cy="18" r="1.2" fill="#1c1917"/></svg></span>' +
+			'<button type="button" class="flaky-btn" data-act="mark">Mark as flaky</button>' +
+			'<button type="button" class="flaky-btn" data-act="retry">Retry test</button>';
+		btn.insertAdjacentElement('afterend', marker);
+		marker.addEventListener('click', (e) => {
+			const act = e.target.closest('[data-act]');
+			if (!act) return;
+			act.dataset.act === 'mark' ? resolve() : retry();
+		});
+		requestAnimationFrame(() => marker && marker.classList.add('is-in'));
+		marker.querySelector('.flaky-icon').focus({ preventScroll: true });
+	}
+	function hideMarker() {
+		if (!marker) return;
+		marker.remove();
+		marker = null;
+	}
+	function clearState() {
+		btn.classList.remove('is-flipped', 'is-nudged');
+		unglitch();
+		btn.removeAttribute('aria-disabled');
+	}
+	function retry() {
+		hideMarker();
+		clearState();
+		step = 0;       // restart the run: the next click is step 1 again
+		graceLeft = 0;
+		btn.focus({ preventScroll: true });
+	}
+	function resolve() {
+		hideMarker();
+		clearState();
+		btn.removeEventListener('click', onClick);
+		site.report(ID);
+		btn.focus({ preventScroll: true });
+		site.toast('Test passed? No. Test stopped failing.\nThere\'s a difference.', 4000);
+	}
+
+	function onClick(e) {
+		if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		e.preventDefault();
+		if (busy) return;
+		unglitch();
+		if (graceLeft > 0) { graceLeft--; go(); return; }
+		if (marker) { play('is-nudge', 400); return; } // waiting on a decision
+		step++;
+		switch (step) {
+			case 1: btn.classList.add('is-nudged'); go(); break;
+			case 2: play('is-blink', 500); go(); break;
+			case 3:
+				busy = true;
+				setTimeout(() => { busy = false; go(); }, 1200);
+				break;
+			case 4: glitch(); setTimeout(go, 500); break;
+			case 5: break; // swallowed
+			case 6: btn.classList.add('is-flipped'); go(); break;
+			default: showMarker();
+		}
+	}
+	btn.addEventListener('click', onClick);
+})();
