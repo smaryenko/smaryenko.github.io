@@ -1,5 +1,5 @@
-// Hero decoration: a dot matrix of "test results" that glow and fade, with a
-// periodic wave sweeping across like a test run. Hover a dot to inspect it,
+// Hero decoration: an isometric field of "test results" that rise and fade,
+// with a periodic wave sweeping across like a test run. Hover a dot to inspect it,
 // click a pink (failing) dot to fix it. Dots near the cursor light up.
 (() => {
 	const canvas = document.querySelector('.test-grid');
@@ -26,8 +26,8 @@
 		// RGB palettes. Grey base = no status, indigo = queued, green = passed, red = failed.
 		function palette() {
 			return site.isDark()
-				? { base: [168, 162, 158], queued: [129, 140, 248], pass: [74, 222, 128], fail: [248, 113, 113], baseA: 0.12 }
-				: { base: [120, 113, 108], queued: [79, 70, 229], pass: [22, 163, 74], fail: [220, 38, 38], baseA: 0.14 };
+				? { base: [148, 156, 184], queued: [129, 140, 248], pass: [52, 211, 153], fail: [251, 113, 133], baseA: 0.09 }
+				: { base: [90, 98, 128], queued: [79, 70, 229], pass: [5, 150, 105], fail: [225, 29, 72], baseA: 0.11 };
 		}
 		let pal = palette();
 
@@ -100,93 +100,119 @@
 			];
 		}
 
-		// Work out where each dot lands on screen (relative to the hero), taking
-		// the CSS 3D tilt into account, so hover and click hit the right dot.
+		// Isometric layout: each test is a tile on a diamond floor and rises as
+		// a small bar while it has a status (failures stand tallest).
+		const RISE = { none: 0, queued: 0.35, pass: 0.6, fail: 1 };
+		let tw, th, barMax, order = [];
+		let offX = 0, offY = 0;
+
+		// Canvas offset inside the hero, so hover and click map to tiles.
 		function project() {
-			const tr = getComputedStyle(canvas).transform;
-			// Without DOMMatrix (old browsers) fall back to the untilted layout:
-			// hit-testing is slightly off under the 3D tilt, but nothing throws.
-			const m = typeof DOMMatrix === 'function' && typeof DOMPoint === 'function'
-				? (!tr || tr === 'none' ? new DOMMatrix() : new DOMMatrix(tr))
-				: null;
-			const o = size / 2;
-			points = [];
-			for (let i = 0; i < TOTAL; i++) {
-				const x = geo[i].x - o;
-				const y = geo[i].y - o;
-				const p = m ? m.transformPoint(new DOMPoint(x, y, 0, 1)) : { x, y, w: 1 };
-				points.push({
-					x: p.x / p.w + o + canvas.offsetLeft,
-					y: p.y / p.w + o + canvas.offsetTop,
-					// Only dots near the centre are visible through the fade mask.
-					visible: Math.hypot(x, y) < size * 0.46
-				});
-			}
+			const hr = hero.getBoundingClientRect();
+			const cr = canvas.getBoundingClientRect();
+			offX = cr.left - hr.left;
+			offY = cr.top - hr.top;
+			points = geo.map((g) => ({ x: g.x + offX, y: g.y + offY, visible: true }));
 		}
 
 		function resize() {
 			size = canvas.clientWidth;
-			if (!size) return; // not laid out yet (e.g. hidden)
-			// Cap the backing store: past ~2x the dots look the same, but a 3x/4x
+			const height = canvas.clientHeight;
+			if (!size || !height) return; // not laid out yet (e.g. hidden)
+			// Cap the backing store: past ~2x the tiles look the same, but a 3x/4x
 			// phone screen would otherwise allocate a much larger bitmap.
-			const px = Math.min(Math.round(size * Math.min(window.devicePixelRatio || 1, MAX_DPR)), MAX_PX);
-			canvas.width = canvas.height = px;
-			const scale = px / size;
+			const ratio = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+			const scale = Math.min(ratio, MAX_PX / size);
+			canvas.width = Math.round(size * scale);
+			canvas.height = Math.round(height * scale);
 			ctx.setTransform(scale, 0, 0, scale, 0, 0);
-			step = size / COLS;
-			// Per-dot geometry only changes on resize, so work it out once here
-			// instead of on every frame.
+			// Fit the diamond (plus bar headroom) into the canvas box.
+			tw = Math.min(size / COLS, height / (COLS * 0.5 + 3.4));
+			th = tw / 2;
+			barMax = tw * 2.4;
+			step = tw * 0.5;
+			const ox = size / 2;
+			const oy = height - COLS * th - th * 0.6;
 			for (let i = 0; i < TOTAL; i++) {
 				const col = i % COLS, row = (i / COLS) | 0;
-				geo[i] = { x: col * step + step / 2, y: row * step + step / 2, d: (col + row) / (COLS * 2) };
+				geo[i] = {
+					x: ox + (row - col) * tw / 2, // rows run to the right
+					y: oy + (col + row) * th / 2 + th / 2,
+					d: (col + row) / (COLS * 2)
+				};
 			}
+			// Paint back to front so nearer bars cover farther ones.
+			order = geo.map((g, i) => i).sort((p, q) => geo[p].y - geo[q].y || geo[p].x - geo[q].x);
 			project();
 			draw(performance.now());
 		}
 
+		function diamond(x, y, hw, hh) {
+			ctx.beginPath();
+			ctx.moveTo(x, y - hh);
+			ctx.lineTo(x + hw, y);
+			ctx.lineTo(x, y + hh);
+			ctx.lineTo(x - hw, y);
+			ctx.closePath();
+		}
+
+		function face(pts) {
+			ctx.beginPath();
+			ctx.moveTo(pts[0], pts[1]);
+			for (let k = 2; k < pts.length; k += 2) ctx.lineTo(pts[k], pts[k + 1]);
+			ctx.closePath();
+			ctx.fill();
+		}
+
+		const shade = (rgb, f) => rgb.map((v) => Math.round(v * f));
+
 		function draw(t) {
-			if (!size) return;
-			ctx.clearRect(0, 0, size, size);
-			const r = step * 0.22;
+			if (!size || !tw) return;
+			ctx.clearRect(0, 0, canvas.width, canvas.height);
+			const hw = tw * 0.42, hh = th * 0.42;
 			const wave = ((t - waveStart) / 2600) * 2.4 - 0.2;
 
-			for (let i = 0; i < TOTAL; i++) {
+			for (let n = 0; n < TOTAL; n++) {
+				const i = order[n];
 				const c = cells[i];
 				const { x, y, d } = geo[i];
-				// The sweeping wave and cursor glow only brighten the grey base dot,
+				// The sweeping wave and cursor glow only brighten the floor tile,
 				// so they never fake a test state.
 				const boost = Math.max(0, 1 - Math.abs(d - wave) * 9) * 0.7;
 				let glow = 0;
-				if (pointer && points[i]) {
-					const dist = Math.hypot(points[i].x - pointer.x, points[i].y - pointer.y);
-					glow = Math.max(0, 1 - dist / 90);
+				if (pointer) {
+					const dist = Math.hypot(x + offX - pointer.x, y + offY - pointer.y);
+					glow = Math.max(0, 1 - dist / 120);
 				}
 				const rgb = colorOf(c, t);
 
-				ctx.fillStyle = 'rgba(' + pal.base + ',' + (pal.baseA + glow * 0.35 + boost * 0.15) + ')';
-				ctx.beginPath();
-				ctx.arc(x, y, r * (1 + glow * 0.3), 0, 6.283);
+				ctx.fillStyle = 'rgba(' + pal.base + ',' + (pal.baseA + glow * 0.3 + boost * 0.14) + ')';
+				diamond(x, y, hw, hh);
 				ctx.fill();
 
-				// Hovered dot: ring in its state colour (grey if no status).
-				if (i === hovered) {
-					ctx.strokeStyle = 'rgba(' + (c.kind === 'none' ? pal.base : rgb) + ',0.9)';
-					ctx.lineWidth = 1.5;
-					ctx.beginPath();
-					ctx.arc(x, y, r * 2.2, 0, 6.283);
-					ctx.stroke();
-				}
-
 				const a = c.v;
+				let top = y;
 				if (a > 0.02) {
-					ctx.fillStyle = 'rgba(' + rgb + ',' + (a * 0.18) + ')';
-					ctx.beginPath();
-					ctx.arc(x, y, r * 2.6, 0, 6.283);
-					ctx.fill();
+					const rise = RISE[c.kind === 'none' ? c.prev : c.kind] || 0;
+					const h = barMax * rise * a + glow * tw * 0.3;
+					top = y - h;
+					ctx.fillStyle = 'rgba(' + shade(rgb, 0.72) + ',' + a + ')';
+					face([x - hw, top, x, top + hh, x, y + hh, x - hw, y]);
+					ctx.fillStyle = 'rgba(' + shade(rgb, 0.55) + ',' + a + ')';
+					face([x + hw, top, x, top + hh, x, y + hh, x + hw, y]);
 					ctx.fillStyle = 'rgba(' + rgb + ',' + a + ')';
-					ctx.beginPath();
-					ctx.arc(x, y, r * (1 + a * 0.35), 0, 6.283);
+					diamond(x, top, hw, hh);
 					ctx.fill();
+				}
+				// Hit area = the bar's whole silhouette (top diamond, sides, floor tile).
+				points[i] = { x: x + offX, y: (y + top) / 2 + offY, top: top + offY, base: y + offY, hw, hh, z: n, visible: true };
+
+				// Hovered tile: outline in its state colour (base colour if no status).
+				if (i === hovered) {
+					ctx.strokeStyle = 'rgba(' + (c.kind === 'none' ? pal.base : rgb) + ',0.95)';
+					ctx.lineWidth = 1.5;
+					diamond(x, top, hw * 1.25, hh * 1.25);
+					ctx.stroke();
 				}
 			}
 		}
@@ -223,7 +249,7 @@
 			const progress = (e - 1200) / 1600;
 			for (let i = 0; i < TOTAL; i++) {
 				const c = cells[i];
-				const d = ((i % COLS) + ((i / COLS) | 0)) / (COLS * 2);
+				const d = geo[i] ? geo[i].d : 0;
 				const want = e < 1200 ? 'fail' : progress > d ? 'pass' : 'fail';
 				if (c.kind !== want) setKind(c, want, t);
 			}
@@ -272,7 +298,26 @@
 
 		// Find the nearest visible dot to a point. With `onlyFailing`, only
 		// failing dots count (used for taps, so a finger can hit them easily).
+		// Is a point inside a bar's silhouette?
+		function inBar(p, px, py) {
+			const dx = Math.abs(px - p.x);
+			if (p.hw === undefined || dx > p.hw) return false;
+			const edge = p.hh * (1 - dx / p.hw);
+			return py >= p.top - edge && py <= p.base + edge;
+		}
+
+		// The test under a point: the frontmost bar whose shape contains it, or
+		// else the nearest visible tile within `radius`. With `onlyFailing`,
+		// only failing tests count.
 		function nearest(px, py, radius, onlyFailing) {
+			let hit = -1, hitZ = -1;
+			for (let i = 0; i < TOTAL; i++) {
+				const p = points[i];
+				if (!p || !p.visible) continue;
+				if (onlyFailing && !isFailing(i)) continue;
+				if (p.z > hitZ && inBar(p, px, py)) { hit = i; hitZ = p.z; }
+			}
+			if (hit >= 0) return hit;
 			let best = -1, bestD = radius || Math.max(10, step * 0.6);
 			for (let i = 0; i < TOTAL; i++) {
 				const p = points[i];

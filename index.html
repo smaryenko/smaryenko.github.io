@@ -30,8 +30,8 @@
 		<meta name="twitter:title" content="Stanislav Maryenko" />
 		<meta name="twitter:description" content="Software Developer in Test and Data Quality Analyst. Data analysis pet projects and test automation frameworks." />
 		<link rel="canonical" href="https://smaryenko.github.io/" />
-		<meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
-		<meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#f1ebdf" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#0f1220" media="(prefers-color-scheme: dark)" />
 
 		<link rel="icon" type="image/png" href="images/favicon.png" />
 		<link rel="apple-touch-icon" href="images/favicon.png" />
@@ -188,7 +188,7 @@
 							<h3>3. Highlights</h3>
 							<div class="about-notice about-notice--note">
 								<strong>Note</strong>
-								<p>I shaped a company-wide AI-era testing <a class="about-link" href="strategy/">strategy</a>, built on steering files and skills.</p>
+								<p>I shaped a company-wide AI-era testing <a class="about-link" href="strategy/">strategy</a>, built on agentic workflows and skills.</p>
 							</div>
 							<div class="about-notice about-notice--pass">
 								<strong>Note</strong>
@@ -204,14 +204,16 @@
 					</div>
 					<p id="hero-role" class="role">Software Developer in Test and Data Quality Analyst</p>
 					<p id="find-egg" class="find-egg" hidden="until-found">Every <span class="find-egg-word">bug</span> is just an undocumented feature.</p>
-					<ul id="hero-social" class="icons">
-						<li><a id="hero-link-strategy" href="strategy/" aria-label="An AI-Era Testing Strategy" data-tip="Testing strategy"><svg aria-hidden="true"><use href="#i-strategy" /></svg></a></li>
-						<li><a id="hero-link-github" href="https://github.com/smaryenko?tab=repositories" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in new tab)" data-tip="GitHub"><svg aria-hidden="true"><use href="#i-github" /></svg></a></li>
-						<li><a id="hero-link-linkedin" href="https://www.linkedin.com/in/stanislavmaryenko" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in new tab)" data-tip="LinkedIn"><svg aria-hidden="true"><use href="#i-linkedin" /></svg></a></li>
-						<li><a id="hero-link-cv" href="https://drive.google.com/file/d/13M-h5vAe_xm4yLZ1hH3_GILYLUgYmLgB/view" target="_blank" rel="noopener noreferrer" aria-label="CV (opens in Google Drive, new tab)" data-tip="View CV"><svg aria-hidden="true"><use href="#i-file" /></svg></a></li>
-						<li><a id="hero-link-email" href="mailto:gotheg@gmail.com" aria-label="Email" data-tip="Email me"><svg aria-hidden="true"><use href="#i-mail" /></svg></a></li>
+					<div class="hero-actions">
+						<a href="#one" id="hero-cta" class="button button--primary">Pet Projects</a>
+					</div>
+					<ul id="hero-social" class="icons icons--labelled">
+						<li><a id="hero-link-strategy" href="strategy/" aria-label="An AI-Era Testing Strategy" data-tip="Testing strategy"><svg aria-hidden="true"><use href="#i-strategy" /></svg><span class="icon-label" aria-hidden="true">Strategy</span></a></li>
+						<li><a id="hero-link-github" href="https://github.com/smaryenko?tab=repositories" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in new tab)" data-tip="GitHub"><svg aria-hidden="true"><use href="#i-github" /></svg><span class="icon-label" aria-hidden="true">GitHub</span></a></li>
+						<li><a id="hero-link-linkedin" href="https://www.linkedin.com/in/stanislavmaryenko" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in new tab)" data-tip="LinkedIn"><svg aria-hidden="true"><use href="#i-linkedin" /></svg><span class="icon-label" aria-hidden="true">LinkedIn</span></a></li>
+						<li><a id="hero-link-cv" href="https://drive.google.com/file/d/13M-h5vAe_xm4yLZ1hH3_GILYLUgYmLgB/view" target="_blank" rel="noopener noreferrer" aria-label="CV (opens in Google Drive, new tab)" data-tip="View CV"><svg aria-hidden="true"><use href="#i-file" /></svg><span class="icon-label" aria-hidden="true">CV</span></a></li>
+						<li><a id="hero-link-email" href="mailto:gotheg@gmail.com" aria-label="Email" data-tip="Email me"><svg aria-hidden="true"><use href="#i-mail" /></svg><span class="icon-label" aria-hidden="true">Email</span></a></li>
 					</ul>
-					<a href="#one" id="hero-cta" class="button">Pet Projects</a>
 				</div>
 				<section id="hero-timeline" class="hero-timeline" aria-label="A short history of famous software bugs" hidden>
 					<div id="tl-detail" class="tl-detail" aria-live="polite"></div>
@@ -235,95 +237,103 @@
 						<p>Web apps, data analysis notebooks and test automation frameworks I build in my spare time.</p>
 					</header>
 
-					<article class="project">
-						<div class="project-image project-image--shot"><img src="strategy/og-image.png" width="1200" height="630" alt="Preview of the AI-era testing strategy, with orbiting dots around QA and the message: quality is built in from the first line" loading="lazy" /></div>
-						<div class="project-body">
-							<h3>An AI-Era Testing Strategy</h3>
-							<p>Interactive, scrollable deck on building quality in: risk-led checks, trustworthy evidence and QA that connects the whole product, with playable mini-demos on every idea (plain HTML, CSS and JavaScript)</p>
-							<a href="strategy/" class="button">Open deck</a>
-						</div>
-					</article>
+					<h3 class="project-group-title">Featured</h3>
+					<div class="project-grid">
+						<article class="project">
+							<div class="project-image project-image--shot"><img src="strategy/og-image.png" width="1200" height="630" alt="Preview of the AI-era testing strategy, with orbiting dots around QA and the message: quality is built in from the first line" loading="lazy" /></div>
+							<div class="project-body">
+								<h4>An AI-Era Testing Strategy</h4>
+								<p>Interactive, scrollable deck on building quality in: risk-led checks, trustworthy evidence and QA that connects the whole product, with playable mini-demos on every idea.</p>
+								<ul class="tags" aria-label="Built with"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+								<a href="strategy/" class="button">Open deck<span class="arrow" aria-hidden="true">→</span></a>
+							</div>
+						</article>
+						<article class="project">
+							<div class="project-image project-image--shot"><img src="images/myndigo.jpg" width="800" height="500" alt="Screenshot of the Myndigo home page in dark mode" loading="lazy" /></div>
+							<div class="project-body">
+								<h4>Myndigo</h4>
+								<p>Helps families of children with autism keep important information in one place and share it instantly via QR code or NFC, in multiple languages.</p>
+								<ul class="tags" aria-label="Built with"><li>React</li><li>TypeScript</li></ul>
+								<a href="https://smaryenko.github.io/myndigo/" target="_blank" rel="noopener noreferrer" class="button">Open app<span class="arrow" aria-hidden="true">→</span><span class="sr-only"> (opens in new tab)</span></a>
+							</div>
+						</article>
+						<article class="project">
+							<div class="project-image project-image--shot"><img src="images/cars.jpg" width="800" height="500" alt="Screenshot of the Cars Character Swiper app" loading="lazy" /></div>
+							<div class="project-body">
+								<h4>Cars Character Swiper</h4>
+								<p>Browse 700+ Pixar Cars characters in a swipeable slideshow.</p>
+								<ul class="tags" aria-label="Built with"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+								<a href="https://smaryenko.github.io/cars/" target="_blank" rel="noopener noreferrer" class="button">Open app<span class="arrow" aria-hidden="true">→</span><span class="sr-only"> (opens in new tab)</span></a>
+							</div>
+						</article>
+						<article class="project">
+							<div class="project-image project-image--shot"><img src="images/school.jpg" width="800" height="500" alt="Screenshot of the Number Explorer app in dark mode" loading="lazy" /></div>
+							<div class="project-body">
+								<h4>Number Explorer</h4>
+								<p>Maths app for kids: drag Numberblocks or Numicon shapes together to add, subtract and compare, with Learn and Quiz modes.</p>
+								<ul class="tags" aria-label="Built with"><li>Web app</li><li>Light &amp; dark theme</li></ul>
+								<a href="https://smaryenko.github.io/school/" target="_blank" rel="noopener noreferrer" class="button">Open app<span class="arrow" aria-hidden="true">→</span><span class="sr-only"> (opens in new tab)</span></a>
+							</div>
+						</article>
+					</div>
 
-					<article class="project">
-						<div class="project-image project-image--shot"><img src="images/myndigo.jpg" width="800" height="500" alt="Screenshot of the Myndigo home page in dark mode" loading="lazy" /></div>
-						<div class="project-body">
-							<h3>Myndigo</h3>
-							<p>Web app that helps families of children with autism keep important information in one place and share it instantly via QR code or NFC, with multiple languages and a light and dark theme (React, TypeScript)</p>
-							<a href="https://smaryenko.github.io/myndigo/" target="_blank" rel="noopener noreferrer" class="button">Open app<span class="sr-only"> (opens in new tab)</span></a>
-						</div>
-					</article>
-
-					<article class="project">
-						<div class="project-image project-image--shot"><img src="images/cars.jpg" width="800" height="500" alt="Screenshot of the Cars Character Swiper app" loading="lazy" /></div>
-						<div class="project-body">
-							<h3>Cars Character Swiper</h3>
-							<p>Browse 700+ Pixar Cars characters in a swipeable slideshow (plain HTML, CSS and JavaScript)</p>
-							<a href="https://smaryenko.github.io/cars/" target="_blank" rel="noopener noreferrer" class="button">Open app<span class="sr-only"> (opens in new tab)</span></a>
-						</div>
-					</article>
-
-					<article class="project">
-						<div class="project-image project-image--shot"><img src="images/school.jpg" width="800" height="500" alt="Screenshot of the Number Explorer app in dark mode" loading="lazy" /></div>
-						<div class="project-body">
-							<h3>Number Explorer</h3>
-							<p>Interactive maths app for kids: drag Numberblocks or Numicon shapes together to add, subtract and compare, switch between Learn and Quiz modes, with a light and dark theme</p>
-							<a href="https://smaryenko.github.io/school/" target="_blank" rel="noopener noreferrer" class="button">Open app<span class="sr-only"> (opens in new tab)</span></a>
-						</div>
-					</article>
-
-					<article class="project">
-						<div class="project-image"><img src="images/goodreads.png" width="197" height="43" alt="Goodreads logo" loading="lazy" /></div>
-						<div class="project-body">
-							<h3>Goodreads statistics 2021</h3>
-							<p>Dive into books rating statistics and check if there is correlation between my and people ratings</p>
-							<a href="https://nbviewer.org/github/smaryenko/notebooks/blob/main/goodreads/goodreads_2021.ipynb" target="_blank" rel="noopener noreferrer" class="button">Learn more<span class="sr-only"> (opens in new tab)</span></a>
-						</div>
-					</article>
-
-					<article class="project">
-						<div class="project-image"><img src="images/tableau.png" width="393" height="226" alt="Tableau logo" loading="lazy" /></div>
-						<div class="project-body">
-							<h3>Data jobs salaries visualization</h3>
-							<p>Visualization of data related jobs salaries using Tableau</p>
-							<a href="https://public.tableau.com/app/profile/stanislav.maryenko/viz/Datajobsalaries/Datajobssalaries" target="_blank" rel="noopener noreferrer" class="button">Learn more<span class="sr-only"> (opens in new tab)</span></a>
-						</div>
-					</article>
-
-					<article class="project">
-						<div class="project-image"><img src="images/nhl.svg" width="960" height="640" alt="NHL logo" loading="lazy" /></div>
-						<div class="project-body">
-							<h3>NHL players birth month bias</h3>
-							<p>Check if the study about NHL bias in favour of players born earlier in the year is actually true for current players (season 21-22)</p>
-							<a href="https://nbviewer.org/github/smaryenko/notebooks/blob/main/nhl/NHL.ipynb" target="_blank" rel="noopener noreferrer" class="button">Learn more<span class="sr-only"> (opens in new tab)</span></a>
-						</div>
-					</article>
-
-					<article class="project">
-						<div class="project-image"><img src="images/wine.png" width="352" height="352" alt="Wine bottle illustration" loading="lazy" /></div>
-						<div class="project-body">
-							<h3>Wine reviews data visualization</h3>
-							<p>Using words cloud visualization with custom background for wine reviews data</p>
-							<a href="https://nbviewer.org/github/smaryenko/notebooks/blob/main/wine/Wine.ipynb" target="_blank" rel="noopener noreferrer" class="button">Learn more<span class="sr-only"> (opens in new tab)</span></a>
-						</div>
-					</article>
-
-					<article class="project">
-						<div class="project-image"><img src="images/java.png" width="379" height="512" alt="Java logo" loading="lazy" /></div>
-						<div class="project-body">
-							<h3>Java Test Framework skeleton</h3>
-							<p>Test Automation Framework base for Frontend and Backend testing (based on Serenity)</p>
-							<a href="https://github.com/smaryenko/serenity" target="_blank" rel="noopener noreferrer" class="button">Learn more<span class="sr-only"> (opens in new tab)</span></a>
-						</div>
-					</article>
-
-					<article class="project">
-						<div class="project-image"><img src="images/csharp.svg" width="758" height="861" alt="C# logo" loading="lazy" /></div>
-						<div class="project-body">
-							<h3>C# Test Framework skeleton</h3>
-							<p>Test Automation Framework base for Frontend and Backend testing (based on .NET core and NUnit)</p>
-							<a href="https://github.com/smaryenko/Trello" target="_blank" rel="noopener noreferrer" class="button">Learn more<span class="sr-only"> (opens in new tab)</span></a>
-						</div>
-					</article>
+					<h3 class="project-group-title">Data &amp; testing</h3>
+					<div class="project-grid project-grid--compact">
+						<article class="project">
+							<div class="project-image"><img src="images/goodreads.png" width="197" height="43" alt="Goodreads logo" loading="lazy" /></div>
+							<div class="project-body">
+								<h4>Goodreads statistics 2021</h4>
+								<p>Book rating statistics, and whether my ratings correlate with everyone else’s.</p>
+								<ul class="tags" aria-label="Built with"><li>Python</li><li>Jupyter</li></ul>
+								<a href="https://nbviewer.org/github/smaryenko/notebooks/blob/main/goodreads/goodreads_2021.ipynb" target="_blank" rel="noopener noreferrer" class="button">View notebook<span class="arrow" aria-hidden="true">→</span><span class="sr-only"> (opens in new tab)</span></a>
+							</div>
+						</article>
+						<article class="project">
+							<div class="project-image"><img src="images/tableau.png" width="393" height="226" alt="Tableau logo" loading="lazy" /></div>
+							<div class="project-body">
+								<h4>Data jobs salaries</h4>
+								<p>Visualization of data-related job salaries.</p>
+								<ul class="tags" aria-label="Built with"><li>Tableau</li></ul>
+								<a href="https://public.tableau.com/app/profile/stanislav.maryenko/viz/Datajobsalaries/Datajobssalaries" target="_blank" rel="noopener noreferrer" class="button">View dashboard<span class="arrow" aria-hidden="true">→</span><span class="sr-only"> (opens in new tab)</span></a>
+							</div>
+						</article>
+						<article class="project">
+							<div class="project-image"><img src="images/nhl.svg" width="960" height="640" alt="NHL logo" loading="lazy" /></div>
+							<div class="project-body">
+								<h4>NHL birth month bias</h4>
+								<p>Does the NHL favour players born early in the year? Checked against the 21-22 season.</p>
+								<ul class="tags" aria-label="Built with"><li>Python</li><li>Jupyter</li></ul>
+								<a href="https://nbviewer.org/github/smaryenko/notebooks/blob/main/nhl/NHL.ipynb" target="_blank" rel="noopener noreferrer" class="button">View notebook<span class="arrow" aria-hidden="true">→</span><span class="sr-only"> (opens in new tab)</span></a>
+							</div>
+						</article>
+						<article class="project">
+							<div class="project-image"><img src="images/wine.png" width="352" height="352" alt="Wine bottle illustration" loading="lazy" /></div>
+							<div class="project-body">
+								<h4>Wine reviews visualization</h4>
+								<p>Word cloud with a custom background, built from wine review data.</p>
+								<ul class="tags" aria-label="Built with"><li>Python</li><li>Jupyter</li></ul>
+								<a href="https://nbviewer.org/github/smaryenko/notebooks/blob/main/wine/Wine.ipynb" target="_blank" rel="noopener noreferrer" class="button">View notebook<span class="arrow" aria-hidden="true">→</span><span class="sr-only"> (opens in new tab)</span></a>
+							</div>
+						</article>
+						<article class="project">
+							<div class="project-image"><img src="images/java.png" width="379" height="512" alt="Java logo" loading="lazy" /></div>
+							<div class="project-body">
+								<h4>Java test framework</h4>
+								<p>Test automation framework base for frontend and backend testing.</p>
+								<ul class="tags" aria-label="Built with"><li>Java</li><li>Serenity</li></ul>
+								<a href="https://github.com/smaryenko/serenity" target="_blank" rel="noopener noreferrer" class="button">View repo<span class="arrow" aria-hidden="true">→</span><span class="sr-only"> (opens in new tab)</span></a>
+							</div>
+						</article>
+						<article class="project">
+							<div class="project-image"><img src="images/csharp.svg" width="758" height="861" alt="C# logo" loading="lazy" /></div>
+							<div class="project-body">
+								<h4>C# test framework</h4>
+								<p>Test automation framework base for frontend and backend testing.</p>
+								<ul class="tags" aria-label="Built with"><li>C#</li><li>.NET</li><li>NUnit</li></ul>
+								<a href="https://github.com/smaryenko/Trello" target="_blank" rel="noopener noreferrer" class="button">View repo<span class="arrow" aria-hidden="true">→</span><span class="sr-only"> (opens in new tab)</span></a>
+							</div>
+						</article>
+					</div>
 				</div>
 			</section>
 		</main>
