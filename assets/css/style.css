@@ -1455,6 +1455,14 @@ li:last-child > [data-tip]:focus-visible::after {
 	--wash: url("../../images/wash-dark.jpg");
 }
 
+/* Portrait screens show only a narrow slice of the wide wash, so use a tall
+   one whose colour reaches the visible edges */
+@media (max-aspect-ratio: 1 / 1) {
+	:root.is-dark {
+		--wash: url("../../images/wash-dark-portrait.jpg");
+	}
+}
+
 body::before,
 body::after {
 	content: "";
@@ -1486,6 +1494,14 @@ body::after {
 
 @media (min-aspect-ratio: 16 / 10) {
 	body::before {
+		background-size: 115% auto;
+	}
+}
+
+/* Wider portrait screens (tablets): fit the tall wash to the width instead,
+   so it never stops short of the sides */
+@media (max-aspect-ratio: 1 / 1) and (min-aspect-ratio: 10 / 16) {
+	:root.is-dark body::before {
 		background-size: 115% auto;
 	}
 }
