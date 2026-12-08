@@ -222,55 +222,6 @@ em{font-style:normal;color:var(--cyan)}
 @keyframes orbI{from{transform:rotate(290deg) translateX(150px) rotate(-290deg)}to{transform:rotate(650deg) translateX(150px) rotate(-650deg)}}
 @keyframes orbJ{from{transform:rotate(150deg) translateX(150px) rotate(-150deg)}to{transform:rotate(510deg) translateX(150px) rotate(-510deg)}}
 
-/* ---------- cost chart (interactive) ---------- */
-.cost-chart{width:100%}
-.cost-readout{text-align:center;margin-bottom:22px;min-height:70px}
-.cost-read-stage{display:block;font-family:"Space Grotesk";font-weight:600;font-size:.8rem;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.cost-read-x{display:block;font-family:"Space Grotesk";font-weight:700;font-size:2.4rem;line-height:1.1;
-  text-transform:capitalize;
-  background:linear-gradient(120deg,var(--lime),var(--pink));-webkit-background-clip:text;background-clip:text;
-  -webkit-text-fill-color:transparent}
-.cost-read-note{display:block;font-size:.85rem;color:var(--muted);margin-top:4px}
-.cost-bars{width:100%}
-.cost-row{display:grid;grid-template-columns:96px 1fr 72px;align-items:center;gap:14px;margin-bottom:12px;
-  width:100%;background:none;border:1px solid transparent;border-radius:10px;padding:6px 8px;cursor:pointer;
-  font:inherit;transition:border-color .25s,background .25s}
-.cost-row:hover{background:rgba(255,255,255,.04)}
-.cost-row.active{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.05)}
-.cost-label{font-size:.82rem;color:var(--muted);text-align:right;font-family:"Space Grotesk"}
-.cost-row.active .cost-label{color:var(--ink)}
-.cost-track{height:14px;border-radius:8px;background:rgba(255,255,255,.05);overflow:hidden}
-.cost-fill{display:block;height:100%;width:0;border-radius:8px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
-.in-view .f1{width:4%;background:var(--lime)}
-.in-view .f2{width:12%;background:#aef05a}
-.in-view .f3{width:26%;background:var(--cyan)}
-.in-view .f4{width:55%;background:var(--amber)}
-.in-view .f5{width:100%;background:var(--pink)}
-.cost-x{font-family:"Space Grotesk";font-weight:600;font-size:.72rem;color:var(--muted);text-align:right;
-  text-transform:uppercase;letter-spacing:.04em}
-.cost-row.active .cost-x{color:var(--ink)}
-.viz-cap{font-size:.82rem;color:var(--muted);margin-top:14px;text-align:center}
-
-/* ---- cost "catch the bug" game ---- */
-.cost-game-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
-  margin-bottom:16px;min-height:1.5em}
-.cost-game-head .cost-read-note{margin-top:0}
-.cost-cost{font-family:"Space Grotesk";font-weight:700;font-size:1rem;color:var(--ink);
-  white-space:nowrap;font-variant-numeric:tabular-nums}
-.cost-cost.good{color:var(--lime)}
-.cost-cost.bad{color:var(--pink)}
-/* in the game the "hot" stage (where the bug is now) is the lit one */
-[data-cost] .cost-row{transition:border-color .2s,background .2s,opacity .2s}
-[data-cost].playing .cost-row{opacity:.4}
-[data-cost].playing .cost-row.hot{opacity:1;border-color:var(--amber);background:rgba(255,178,61,.08)}
-[data-cost].playing .cost-row.hot .cost-fill{transition:width .25s linear}
-.cost-row.caught{border-color:var(--lime)!important;background:rgba(198,255,61,.08)!important}
-.cost-row.missed{border-color:var(--pink)!important;background:rgba(255,92,200,.08)!important}
-.cost-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
-.cost-catch{background:linear-gradient(120deg,var(--lime),var(--cyan))}
-.cost-best{font-family:"Space Grotesk";font-size:.82rem;color:var(--muted);margin-left:auto;white-space:nowrap}
-
 /* ---------- pyramid (interactive) ---------- */
 .pyramid{display:flex;flex-direction:column;align-items:center;gap:8px}
 .pyr-row{position:relative;height:62px;display:flex;flex-direction:column;align-items:center;
@@ -279,17 +230,30 @@ em{font-style:normal;color:var(--cyan)}
   transition:transform .25s,filter .25s,box-shadow .25s,opacity .25s}
 .pyr-row span{font-weight:700;font-size:1.02rem}
 .pyr-row em{font-style:normal;color:rgba(5,6,10,.7);font-size:.72rem;letter-spacing:.02em}
-.level-example-tag{display:block;width:max-content;max-width:100%;margin:0 auto 14px}
+/* pyramid flanked by two opposing axes */
+.pyr-frame{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:stretch}
+.pyr-axis{display:flex;align-items:stretch;gap:8px}
+.pyr-axis-label{writing-mode:vertical-rl;text-align:center;font-family:"Space Grotesk";font-weight:600;
+  font-size:.7rem;letter-spacing:.16em;text-transform:uppercase}
+.pyr-axis.up .pyr-axis-label{transform:rotate(180deg);color:var(--pink)}
+.pyr-axis.down .pyr-axis-label{color:var(--lime)}
+/* a tapered bar: its width shows how much, not which way */
+.pyr-scale{display:flex;flex-direction:column;align-items:center;gap:6px;width:34px}
+.pyr-scale b{font-family:"Space Grotesk";font-weight:600;font-size:.62rem;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.pyr-wedge{flex:1;width:18px;transform:scaleY(0);transition:transform .9s .3s cubic-bezier(.2,.8,.2,1)}
+.in-view .pyr-wedge{transform:scaleY(1)}
+.up .pyr-wedge{clip-path:polygon(0 0,100% 0,50% 100%);
+  background:linear-gradient(to top,rgba(198,255,61,.5),var(--pink));transform-origin:bottom}
+.down .pyr-wedge{clip-path:polygon(50% 0,100% 100%,0 100%);
+  background:linear-gradient(to bottom,rgba(255,92,200,.5),var(--lime));transform-origin:top}
+@media(max-width:480px){.pyr-frame{gap:6px}.pyr-axis{gap:4px}.pyr-scale{width:28px}.pyr-wedge{width:14px}.pyr-row em{font-size:.64rem}.p-accept{min-width:max-content;padding:0 10px}}
+@media(prefers-reduced-motion:reduce){.pyr-wedge{transition:none;transform:none}}
 .p-accept{width:34%;background:linear-gradient(90deg,var(--pink),#ff8ad8)}
 .p-system{width:50%;background:linear-gradient(90deg,var(--amber),#ffcf7a)}
 .p-integ{width:66%;background:linear-gradient(90deg,var(--violet),#b89bff)}
 .p-comp{width:82%;background:linear-gradient(90deg,var(--cyan),#9af6ff)}
 .p-unit{width:98%;background:linear-gradient(90deg,var(--lime),#dcff8f)}
-
-.ticks{list-style:none;margin-top:6px;display:flex;flex-direction:column;gap:12px}
-.ticks li{position:relative;padding-left:26px;color:#c3c9de;font-size:1rem}
-.ticks li::before{content:"";position:absolute;left:0;top:.5em;width:10px;height:10px;border-radius:3px;
-  background:var(--cyan);box-shadow:0 0 10px rgba(61,240,255,.6)}
 
 /* ---------- cards ---------- */
 .cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
@@ -490,7 +454,7 @@ em{font-style:normal;color:var(--cyan)}
 
 /* ---------- small helper line ---------- */
 .body.small{font-size:.9rem;color:var(--muted);margin-top:6px}
-#s-levels .body.small{margin-top:24px}
+#s-shift .body.small{margin-top:20px}
 .body.small.center-note{text-align:center;max-width:640px;margin:22px auto 0}
 .independent-example{max-width:940px;margin:20px auto 0;padding:14px 18px;border-left:3px solid var(--pink);
   border-radius:0 10px 10px 0;background:rgba(255,92,200,.055);color:#cfd4e7;font-size:.88rem;line-height:1.5}
@@ -676,6 +640,16 @@ em{font-style:normal;color:var(--cyan)}
 #s-metrics .kicker{color:var(--lime);text-shadow:0 0 18px rgba(198,255,61,.38)}
 #s-metrics h2{text-shadow:0 0 28px rgba(61,240,255,.25)}
 #s-metrics .center-head{margin-bottom:28px}
+@media(min-width:861px){
+  #s-metrics .center-head{max-width:920px}
+  #s-metrics h2{white-space:nowrap}
+  #s-metrics .checks-game{max-width:1100px}
+  #s-metrics .cg2-card{width:100%;max-width:350px}
+  #s-metrics .cg2-card.gen{justify-self:end}
+  #s-metrics .cg2-card.ask{justify-self:start}
+  #s-metrics .cg2-msg{white-space:nowrap}
+  [data-ck-ask]{white-space:nowrap}
+}
 @media(max-width:860px){.scorecard{grid-template-columns:1fr;max-width:640px}
   .score-lane h3{min-height:0}}
 
@@ -973,7 +947,9 @@ em{font-style:normal;color:var(--cyan)}
   border:1px solid rgba(255,92,200,.3);background:rgba(255,92,200,.05)}
 .behaviour-tag{display:block;font-family:"Space Grotesk";font-size:.66rem;letter-spacing:.14em;
   text-transform:uppercase;color:var(--pink);margin-bottom:8px}
-.behaviour-steps{list-style:none;counter-reset:bs;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.behaviour-steps{list-style:none;counter-reset:bs;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 22px}
+.behaviour-steps li{position:relative}
+.behaviour-steps li:not(:last-child)::after{content:"\2192";position:absolute;right:-17px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem}
 .behaviour-steps li{counter-increment:bs;padding:6px 8px;border-radius:9px;border:1px solid var(--line);
   font-size:.76rem;line-height:1.3;color:#d9deef;text-align:center}
 .behaviour-steps li::before{content:counter(bs) " · ";color:var(--muted);font-family:"Space Grotesk"}
@@ -982,19 +958,24 @@ em{font-style:normal;color:var(--cyan)}
 .behaviour p b{color:var(--pink)}
 #s-nondet .nd-msg{min-height:1.4em}
 #s-nondet .center-note{margin-top:12px}
-@media(max-width:860px){.behaviour-steps{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){.behaviour-steps{grid-template-columns:1fr 1fr}.behaviour-steps li:nth-child(2)::after{content:none}}
 @media(max-width:480px){.behaviour-steps{grid-template-columns:1fr 1fr}}
 
 /* ---- close: the formula under the main statement ---- */
 .close-formula{font-family:"Space Grotesk";font-size:clamp(1rem,1.6vw,1.25rem);color:#c3c9de;
   max-width:760px;margin:4px auto 0;line-height:1.5}
-#s-close .stat-row{margin-top:30px}
+#s-close .close-start{width:100%;max-width:1020px;margin:24px auto 0;padding:13px 16px 15px;
+  border-radius:15px;border:1px solid rgba(198,255,61,.24);background:rgba(198,255,61,.045)}
+.close-start p{margin-bottom:12px;color:#cfd4e7;font-size:.88rem;line-height:1.45}
+.close-start p b{font-family:"Space Grotesk";color:var(--lime)}
+.close-start ol{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.close-start li{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 6px;border-radius:9px;
+  border:1px solid var(--line);background:rgba(2,3,6,.36);font-size:.77rem;color:#d9deef}
+.close-start li b{font-family:"Space Grotesk";font-size:.67rem;letter-spacing:.08em;color:var(--lime)}
+.close-start li span{white-space:nowrap}
 #s-close .wrap{max-width:1080px}
+@media(min-width:861px){#s-guard h2.reveal{width:calc(100% + 120px);margin-left:-60px}}
 #s-close h2.big{font-size:clamp(1.6rem,3vw,2.6rem);line-height:1.2;text-wrap:balance}
 #s-close .close-line{display:block}
-@media(min-width:861px){
-  #s-close .stat-row{flex-wrap:nowrap;width:100%}
-  #s-close .stat{flex:1 1 0;min-width:0;padding:20px 14px}
-  #s-close .stat b{font-size:2.1rem}
-}
+@media(max-width:640px){.close-start ol{grid-template-columns:1fr}.close-start li{justify-content:flex-start;padding:9px 12px}.close-start li span{white-space:normal}}
 #s-close .close-line + .close-line{color:#d9deef;margin-top:6px}

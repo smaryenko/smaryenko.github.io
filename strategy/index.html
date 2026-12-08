@@ -73,170 +73,36 @@
   </div>
 </section>
 
-<!-- ============ 2. WHY — cost ============ -->
-<section class="slide" id="s-shift" data-label="Why early">
+<!-- ============ 2. WHY EARLY + WHERE TO CHECK ============ -->
+<section class="slide" id="s-shift" data-label="Test early, test low">
   <div class="wrap grid-2">
     <div class="col">
-      <p class="kicker c-lime reveal">Start here · why bother testing early</p>
-      <h2 class="reveal">A bug gets pricier every step it survives.</h2>
+      <p class="kicker c-lime reveal">Start here · test early, test low</p>
+      <h2 class="reveal">A bug gets pricier every level it survives.</h2>
       <p class="body reveal">
-        Caught in a unit test, a defect costs a coffee break. The same defect
-        caught in production costs a war room. That single curve is the reason
-        for everything that follows.
+        Caught in a unit test, a defect costs a coffee break. Caught in
+        production, a war room. So <strong>catch each defect as close to its
+        source as the risk allows.</strong>
       </p>
       <p class="body reveal">
-        So the strategy is to <strong>catch each defect at the earliest,
-        smallest, cheapest check that can provide enough confidence.</strong>
-        The exact multiple is debated; the direction isn't. The right check
-        depends on the risk and the system.
+        Many fast checks at the base, few slow ones at the top. The exact
+        multiple is debated; the direction isn't.
       </p>
+      <p class="body small reveal">One example, not a quota. Adapt the mix to your architecture; integration-heavy systems lean on contracts.</p>
     </div>
     <div class="col viz">
-      <!-- mini-game: a bug falls through the stages; catch it as early as you can. -->
-      <div class="cost-chart reveal" data-cost>
-        <div class="cost-game-head">
-          <span class="cost-read-note" data-read-note>Press “Drop a bug”, then catch it fast.</span>
-          <span class="cost-cost" data-cost-cost>cost: —</span>
+      <div class="pyr-frame reveal" role="img" aria-label="Test pyramid from many unit tests at the base to few acceptance tests at the top. The cost to fix a bug is lowest at the base and highest at the top; most of the test focus sits at the base.">
+        <div class="pyr-axis up" aria-hidden="true"><span class="pyr-axis-label">Cost to fix a bug</span><div class="pyr-scale"><b>high</b><i class="pyr-wedge"></i><b>low</b></div></div>
+        <div class="pyramid stagger" aria-hidden="true">
+          <div class="pyr-row p-accept"><span>Acceptance</span><em>business fit</em></div>
+          <div class="pyr-row p-system"><span>System</span><em>whole journey</em></div>
+          <div class="pyr-row p-integ"><span>Integration</span><em>parts together</em></div>
+          <div class="pyr-row p-comp"><span>Component</span><em>one service, edges mocked</em></div>
+          <div class="pyr-row p-unit"><span>Unit</span><em>one function, fast</em></div>
         </div>
-        <div class="cost-bars">
-          <button class="cost-row active" data-stage="Unit" data-i="0"><span class="cost-label">Unit</span><div class="cost-track"><span class="cost-fill f1"></span></div><span class="cost-x">lowest</span></button>
-          <button class="cost-row" data-stage="Component" data-i="1"><span class="cost-label">Component</span><div class="cost-track"><span class="cost-fill f2"></span></div><span class="cost-x">low</span></button>
-          <button class="cost-row" data-stage="Integration" data-i="2"><span class="cost-label">Integration</span><div class="cost-track"><span class="cost-fill f3"></span></div><span class="cost-x">medium</span></button>
-          <button class="cost-row" data-stage="System" data-i="3"><span class="cost-label">System</span><div class="cost-track"><span class="cost-fill f4"></span></div><span class="cost-x">high</span></button>
-          <button class="cost-row" data-stage="Production" data-i="4"><span class="cost-label">Production</span><div class="cost-track"><span class="cost-fill f5"></span></div><span class="cost-x">highest</span></button>
-        </div>
-        <div class="cost-controls">
-          <button class="btn-run sm" data-cost-drop type="button">Drop a bug</button>
-          <button class="btn-run sm cost-catch" data-cost-catch type="button" disabled>Catch it!</button>
-          <span class="cost-best" data-cost-best>Best: —</span>
-        </div>
+        <div class="pyr-axis down" aria-hidden="true"><div class="pyr-scale"><b>few</b><i class="pyr-wedge"></i><b>most</b></div><span class="pyr-axis-label">Test focus</span></div>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- ============ AI-ERA DELIVERY ============ -->
-<section class="slide" id="s-flow" data-label="AI changes delivery">
-  <div class="wrap">
-    <div class="col center-head">
-      <p class="kicker c-cyan reveal">The context · machine-speed change</p>
-      <h2 class="reveal">AI changes the pace of delivery.</h2>
-      <p class="body wide reveal">AI can take on more of the testing lifecycle. How much depends on the task and environment. What changes for QA:</p>
-      <ul class="qa-shift stagger" aria-label="How the QA role shifts">
-        <li><s>Writes test cases</s><span aria-hidden="true">&rarr;</span><b>Defines quality expectations</b></li>
-        <li><s>Runs the automation</s><span aria-hidden="true">&rarr;</span><b>Assures the evidence</b></li>
-        <li><s>Finds defects</s><span aria-hidden="true">&rarr;</span><b>Finds systemic risks</b></li>
-        <li><s>Checks a change</s><span aria-hidden="true">&rarr;</span><b>Sees its product impact</b></li>
-      </ul>
-      <p class="slop-note reveal" data-slop>
-        <b>The catch:</b> without guardrails, AI ships
-        <span class="slop-word">slop</span> faster, and it <em>looks</em> like progress.
-      </p>
-    </div>
-    <ol class="loop-steps stagger" aria-label="The AI delivery loop">
-      <li><b>Understand</b><span>Maps how the codebase behaves today, before a line changes.</span></li>
-      <li><b>Shape</b><span>Turns a raw requirement into a clear, testable spec.</span></li>
-      <li><b>Generate</b><span>Derives positive, negative and boundary cases, then the code.</span></li>
-      <li><b>Fix</b><span>Reads failures, repairs, and loops back until it's green.</span></li>
-    </ol>
-    <p class="body small center-note reveal">A loop, not a line: each pass feeds the next.</p>
-  </div>
-</section>
-
-<!-- ============ AI IS NOT DETERMINISTIC ============ -->
-<section class="slide" id="s-nondet" data-label="Test agents differently">
-  <div class="wrap">
-    <div class="col center-head">
-      <p class="kicker c-pink reveal">The shift · the agent factory</p>
-      <h2 class="reveal">Agents aren't deterministic. Test the factory, not one run.</h2>
-      <p class="body wide reveal">
-        The same ticket, or the same ticket slightly reworded, can send a coding
-        agent down a different path to different code. Expecting one exact diff breaks;
-        check each run against the defined expectations.
-      </p>
-    </div>
-    <div class="nd-layout">
-      <!-- mini-game: ask the same thing again; exact match flips, the eval holds. -->
-      <div class="nd-game reveal" data-ask>
-        <div class="nd-prompt">
-          <span class="nd-label">Ticket to the agent</span>
-          <p data-ask-prompt>“Block refunds after 30 days.”</p>
-        </div>
-        <div class="nd-answer">
-          <span class="nd-label">What the agent built this run</span>
-          <p data-ask-answer>Run the same ticket a few times. Each run may build it differently.</p>
-        </div>
-        <div class="nd-checks">
-          <div class="nd-check" data-ask-exact><span>Code check: same code as the first run?</span><b>—</b></div>
-          <div class="nd-check" data-ask-eval><span>Behaviour check: day 29 refunds, day 31 blocked?</span><b>—</b></div>
-        </div>
-        <div class="nd-controls">
-          <button class="btn-run sm" data-ask-run type="button">Run the agent</button>
-          <button class="btn-ghost sm" data-ask-rephrase type="button" aria-pressed="false">Reword ticket</button>
-          <span class="nd-runs" data-ask-runs>Runs: 0</span>
-        </div>
-        <p class="nd-msg" data-ask-msg aria-live="polite"></p>
-      </div>
-      <div class="nd-cards stagger">
-        <div class="nd-card"><span class="card-tag">Output</span><h3>Is the change right?</h3><p>Acceptance checks defined before the run, repeated across runs.</p></div>
-        <div class="nd-card"><span class="card-tag">Impact</span><h3>What did it change?</h3><p>Data written, permissions used, calls made. A right answer can still do harm.</p></div>
-        <div class="nd-card"><span class="card-tag">Trajectory</span><h3>How did it get there?</h3><p>Execution steps, decisions and tool calls: observable and auditable.</p></div>
-      </div>
-    </div>
-    <div class="behaviour reveal">
-      <span class="behaviour-tag">Evaluate behaviour, not just the result</span>
-      <ol class="behaviour-steps" aria-label="An agent run that ends green but invalidates the evidence">
-        <li>Builds the feature and tests</li>
-        <li>Hits a failure</li>
-        <li class="bad">Edits the test to pass</li>
-        <li class="bad">Reports success</li>
-      </ol>
-      <p><b>Green result, invalid evidence.</b> Guard it with protected expectations, execution traces and tool-call audits.</p>
-    </div>
-    <p class="body small center-note reveal">Keep the harness deterministic (same data, same setup); let the agent's path vary.</p>
-  </div>
-</section>
-
-<!-- ============ T-SHAPED QA ============ -->
-<section class="slide" id="s-tshape" data-label="T-shaped QA">
-  <div class="wrap">
-    <div class="col center-head">
-      <p class="kicker c-lime reveal">T-shaped QA · from test writer to quality partner</p>
-      <h2 class="reveal">T-shaped QA: beyond writing tests.</h2>
-      <p class="body wide reveal">
-        AI writes tests and explores code. QA connects the whole product: why it
-        matters, how it works, how it fails, and what the customer feels.
-      </p>
-    </div>
-    <div class="tshape-layout reveal">
-      <div class="tshape-graphic" role="img" aria-label="The T shape: broad understanding across business, customer, product, development, security and operations, supported by deep technical quality expertise">
-        <div class="tshape-wide">
-          <b class="tshape-wide-label">QA understands and connects</b>
-          <span>Business</span>
-          <span>Customer</span>
-          <span>Product</span>
-          <span>Development</span>
-          <span>Security</span>
-          <span>Operations</span>
-        </div>
-        <div class="tshape-depth">
-          <b>Technical quality depth</b>
-          <span>Code · tests · architecture · data · risk</span>
-          <small>AI accelerates the work. QA owns the connected view.</small>
-        </div>
-      </div>
-      <aside class="tshape-callout">
-        <span class="tshape-label">AI solves tasks. QA sees the whole task.</span>
-        <p>AI works from partial context and can miss how a local change ripples across the product end to end.</p>
-        <div class="tshape-questions">
-          <span>What matters?</span>
-          <span>What could fail?</span>
-          <span>Who feels the impact?</span>
-        </div>
-        <small class="tshape-footer">QA connects these answers into one end-to-end quality judgement.</small>
-      </aside>
-    </div>
-
   </div>
 </section>
 
@@ -281,73 +147,6 @@
       <span class="rt-score" data-rt-score>Triaged: 0 / 0</span>
     </div>
     <p class="risk-readout reveal" data-risk-readout>Tap a tier to see a change that fits it — and the evidence it earns.</p>
-  </div>
-</section>
-
-<!-- ============ TEST LEVELS ============ -->
-<section class="slide" id="s-levels" data-label="Where to check">
-  <div class="wrap grid-2">
-    <div class="col viz">
-      <span class="card-tag level-example-tag">Example · test levels</span>
-      <div class="pyramid stagger" role="img" aria-label="Test pyramid: many unit tests at the base, fewer component, integration and system tests, acceptance at the top">
-        <div class="pyr-row p-accept"><span>Acceptance</span><em>business fit</em></div>
-        <div class="pyr-row p-system"><span>System</span><em>whole journey</em></div>
-        <div class="pyr-row p-integ"><span>Integration</span><em>parts together</em></div>
-        <div class="pyr-row p-comp"><span>Component</span><em>one service</em></div>
-        <div class="pyr-row p-unit"><span>Unit</span><em>many, fast</em></div>
-      </div>
-    </div>
-    <div class="col">
-      <p class="kicker c-cyan reveal">Principle · test at the lowest level that gives confidence</p>
-      <h2 class="reveal">Where should we check?</h2>
-      <p class="body reveal">
-        Catch defects as close as practical to their source. <strong>Choose the
-        lowest level that gives enough confidence</strong> for the risk.
-      </p>
-      <ul class="ticks stagger">
-        <li><b>Unit</b> — pure logic, one class or function.</li>
-        <li><b>Component</b> — one deployable service via its API, boundaries mocked.</li>
-        <li><b>Integration</b> — only when two or more parts together beat isolation.</li>
-        <li><b>System</b> — the whole thing, end to end.</li>
-        <li><b>Acceptance</b> — confirms it meets business needs. Formal regulatory approval is a separate process.</li>
-      </ul>
-      <p class="body small reveal">One example, not a quota. Adapt the mix to your architecture; integration-heavy systems lean on contracts.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ============ DEFINE THE JOURNEY FIRST ============ -->
-<section class="slide" id="s-journey" data-label="Journey first">
-  <div class="wrap">
-    <div class="col center-head">
-      <p class="kicker c-lime reveal">Shift the order · acceptance before implementation</p>
-      <h2 class="reveal">Define the journey first.</h2>
-      <p class="body wide reveal">
-        End-to-end journeys become the acceptance criteria the agent builds
-        against. They are written before the code, not run before it.
-      </p>
-    </div>
-    <div class="order-compare reveal" role="img" aria-label="Before: stories, build, test each story, end-to-end tests last. Now: end-to-end journeys defined first, agent builds against them, unit and component tests come with the code, then journeys run and humans explore.">
-      <div class="order-col before">
-        <span class="order-tag">Before</span>
-        <ol>
-          <li>Stories</li>
-          <li>Build</li>
-          <li>Test each story</li>
-          <li class="mark">End-to-end tests</li>
-        </ol>
-      </div>
-      <div class="order-col now">
-        <span class="order-tag">Now</span>
-        <ol>
-          <li class="mark">End-to-end journeys defined</li>
-          <li>Agent builds against them</li>
-          <li>Unit + component come with the code</li>
-          <li>Run journeys, then explore</li>
-        </ol>
-      </div>
-    </div>
-    <p class="body small center-note reveal">Low-level tests come from the same agent and spec as the code. A journey written by people is the first independent check. Low levels still do most of the work.</p>
   </div>
 </section>
 
@@ -414,7 +213,7 @@
       <div class="card mini obs-card">
         <span class="card-tag">See it</span>
         <h3 class="c-cyan">Meaningful signals</h3>
-        <p>Events, error codes and health endpoints that say what happened.</p>
+        <p>Structured logs, events and monitoring that show how the system behaves.</p>
         <span class="obs-dot" aria-hidden="true"></span>
       </div>
       <div class="card mini obs-card">
@@ -431,8 +230,8 @@
       </div>
       <div class="card mini obs-card">
         <span class="card-tag">Set it up</span>
-        <h3 class="c-amber">Safe test hooks</h3>
-        <p>API setup paths and visible feature-flag state for fast arrange.</p>
+        <h3 class="c-amber">Controlled test data</h3>
+        <p>Reproducible data and isolated state, so every run starts the same.</p>
         <span class="obs-dot" aria-hidden="true"></span>
       </div>
     </div>
@@ -485,6 +284,123 @@
         <button class="btn-ghost sm cg-rollback" data-cg-rollback type="button" disabled>Roll back</button>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ============ AI-ERA DELIVERY ============ -->
+<section class="slide" id="s-flow" data-label="AI changes delivery">
+  <div class="wrap">
+    <div class="col center-head">
+      <p class="kicker c-cyan reveal">What AI changes · machine-speed delivery</p>
+      <h2 class="reveal">AI changes the pace of delivery.</h2>
+      <p class="body wide reveal">AI can take on more of the testing lifecycle. How much depends on the task and environment. What changes for QA:</p>
+      <ul class="qa-shift stagger" aria-label="How the QA role shifts">
+        <li><s>Writes test cases</s><span aria-hidden="true">&rarr;</span><b>Defines quality expectations</b></li>
+        <li><s>Runs the automation</s><span aria-hidden="true">&rarr;</span><b>Assures the evidence</b></li>
+        <li><s>Finds defects</s><span aria-hidden="true">&rarr;</span><b>Finds systemic risks</b></li>
+        <li><s>Checks a change</s><span aria-hidden="true">&rarr;</span><b>Sees its product impact</b></li>
+      </ul>
+      <p class="slop-note reveal" data-slop>
+        <b>The catch:</b> without guardrails, AI ships
+        <span class="slop-word">slop</span> faster, and it <em>looks</em> like progress.
+      </p>
+    </div>
+    <ol class="loop-steps stagger" aria-label="The AI delivery loop">
+      <li><b>Understand</b><span>Maps how the codebase behaves today, before a line changes.</span></li>
+      <li><b>Shape</b><span>Turns a raw requirement into a clear, testable spec.</span></li>
+      <li><b>Generate</b><span>Derives positive, negative and boundary cases, then the code.</span></li>
+      <li><b>Fix</b><span>Reads failures, repairs, and loops back until it's green.</span></li>
+    </ol>
+    <p class="body small center-note reveal">A loop, not a line: each pass feeds the next.</p>
+  </div>
+</section>
+
+<!-- ============ AI IS NOT DETERMINISTIC ============ -->
+<section class="slide" id="s-nondet" data-label="Test agents differently">
+  <div class="wrap">
+    <div class="col center-head">
+      <p class="kicker c-pink reveal">The shift · the agent factory</p>
+      <h2 class="reveal">Agents aren't deterministic. Test the factory, not one run.</h2>
+      <p class="body wide reveal">
+        <b>Agent factory:</b> a supervised system where autonomous agents use
+        tools and prompts within guardrails and evaluations to produce changes.
+        The same ticket can produce different code on every run; check each run against defined expectations.
+      </p>
+    </div>
+    <div class="nd-layout">
+      <!-- mini-game: ask the same thing again; exact match flips, the eval holds. -->
+      <div class="nd-game reveal" data-ask>
+        <div class="nd-prompt">
+          <span class="nd-label">Ticket to the agent</span>
+          <p data-ask-prompt>“Block refunds after 30 days.”</p>
+        </div>
+        <div class="nd-answer">
+          <span class="nd-label">What the agent built this run</span>
+          <p data-ask-answer>Run the same ticket a few times.</p>
+        </div>
+        <div class="nd-checks">
+          <div class="nd-check" data-ask-exact><span>Code check: same code as the first run?</span><b>—</b></div>
+          <div class="nd-check" data-ask-eval><span>Behaviour check: day 29 refunds, day 31 blocked?</span><b>—</b></div>
+        </div>
+        <div class="nd-controls">
+          <button class="btn-run sm" data-ask-run type="button">Run the agent</button>
+          <button class="btn-ghost sm" data-ask-rephrase type="button" aria-pressed="false">Reword ticket</button>
+          <span class="nd-runs" data-ask-runs>Runs: 0</span>
+        </div>
+        <p class="nd-msg" data-ask-msg aria-live="polite"></p>
+      </div>
+      <div class="nd-cards stagger">
+        <div class="nd-card"><span class="card-tag">Output</span><h3>Is the change right?</h3><p>Acceptance checks set before the run.</p></div>
+        <div class="nd-card"><span class="card-tag">Impact</span><h3>What did it change?</h3><p>Data, permissions, calls. Right can still harm.</p></div>
+        <div class="nd-card"><span class="card-tag">Trajectory</span><h3>How did it get there?</h3><p>Auditable steps. Did it keep to its instructions and constraints?</p></div>
+      </div>
+    </div>
+    <div class="behaviour reveal">
+      <span class="behaviour-tag">One agent run · evaluate behaviour, not just the result</span>
+      <ol class="behaviour-steps" aria-label="An agent run that ends green but invalidates the evidence">
+        <li>Builds the feature and tests</li>
+        <li>Hits a failure</li>
+        <li class="bad">Edits the test to pass</li>
+        <li class="bad">Reports success</li>
+      </ol>
+      <p><b>Steps 3–4 break it:</b> the agent fixed the test, not the code, and reported green. Protect the tests.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DEFINE THE JOURNEY FIRST ============ -->
+<section class="slide" id="s-journey" data-label="Journey first">
+  <div class="wrap">
+    <div class="col center-head">
+      <p class="kicker c-lime reveal">Shift the order · acceptance before implementation</p>
+      <h2 class="reveal">Define the journey first.</h2>
+      <p class="body wide reveal">
+        Validate the requirement and expose its ambiguities first. Then turn it
+        into the end-to-end journeys the agent builds against: written before
+        the code, not run before it.
+      </p>
+    </div>
+    <div class="order-compare reveal" role="img" aria-label="Before: stories, build, test each story, end-to-end tests last. Now: end-to-end journeys defined first, agent builds against them, unit and component tests come with the code, then journeys run and humans explore.">
+      <div class="order-col before">
+        <span class="order-tag">Before</span>
+        <ol>
+          <li>Stories</li>
+          <li>Build</li>
+          <li>Test each story</li>
+          <li class="mark">End-to-end tests</li>
+        </ol>
+      </div>
+      <div class="order-col now">
+        <span class="order-tag">Now</span>
+        <ol>
+          <li class="mark">End-to-end journeys defined</li>
+          <li>Agent builds against them</li>
+          <li>Unit + component come with the code</li>
+          <li>Run journeys, then explore</li>
+        </ol>
+      </div>
+    </div>
+    <p class="body small center-note reveal">Low-level tests come from the same agent and spec as the code. A journey written by people is the first independent check. Low levels still do most of the work.</p>
   </div>
 </section>
 
@@ -559,7 +475,50 @@
     </div>
     <div class="owner-strip reveal">Human owner <span aria-hidden="true">&rarr;</span> Verify · Prioritize · Decide</div>
     <p class="principle-note reveal"><b>More autonomy needs stronger independent assurance.</b> An agent that writes the code, writes the tests and declares success is grading itself.</p>
-    <p class="body small center-note reveal">Every rung: approved models, repo and ticket content treated as untrusted, auditable decisions.</p>
+    <p class="body small center-note reveal">Every rung: least-privilege access, repo and ticket content treated as untrusted, every action auditable.</p>
+  </div>
+</section>
+
+<!-- ============ T-SHAPED QA ============ -->
+<section class="slide" id="s-tshape" data-label="T-shaped QA">
+  <div class="wrap">
+    <div class="col center-head">
+      <p class="kicker c-lime reveal">T-shaped QA · from test writer to quality partner</p>
+      <h2 class="reveal">T-shaped QA: beyond writing tests.</h2>
+      <p class="body wide reveal">
+        AI writes tests and explores code. QA connects the whole product: why it
+        matters, how it works, how it fails, and what the customer feels.
+      </p>
+    </div>
+    <div class="tshape-layout reveal">
+      <div class="tshape-graphic" role="img" aria-label="The T shape: broad understanding across business, customer, product, development, security and operations, supported by deep technical quality expertise">
+        <div class="tshape-wide">
+          <b class="tshape-wide-label">QA understands and connects</b>
+          <span>Business</span>
+          <span>Customer</span>
+          <span>Product</span>
+          <span>Development</span>
+          <span>Security</span>
+          <span>Operations</span>
+        </div>
+        <div class="tshape-depth">
+          <b>Technical quality depth</b>
+          <span>Code · tests · architecture · data · risk</span>
+          <small>AI accelerates the work. QA owns the connected view.</small>
+        </div>
+      </div>
+      <aside class="tshape-callout">
+        <span class="tshape-label">AI solves tasks. QA sees the whole task.</span>
+        <p>AI works from partial context and can miss how a local change ripples across the product end to end.</p>
+        <div class="tshape-questions">
+          <span>What matters?</span>
+          <span>What could fail?</span>
+          <span>Who feels the impact?</span>
+        </div>
+        <small class="tshape-footer">QA connects these answers into one end-to-end quality judgement.</small>
+      </aside>
+    </div>
+
   </div>
 </section>
 
@@ -568,9 +527,9 @@
   <div class="wrap">
     <div class="col center-head">
       <p class="kicker c-amber reveal">Ownership at machine scale</p>
-      <h2 class="reveal">Everyone builds quality. <br /> <span class="hl">QA owns independent assurance.</span></h2>
+      <h2 class="reveal">The whole team builds quality. <br /> <span class="hl">QA assures it independently.</span></h2>
       <div class="role-shift reveal"><s>Testing stories</s><span aria-hidden="true">&rarr;</span><b>Supervising agents</b></div>
-      <p class="body wide reveal">QA owns the independent quality assessment; domain teams stay accountable for their own controls and decisions (security, operations, regulatory). Testers may change; testing stays.</p>
+      <p class="body wide reveal">QA assesses the evidence independently, not every change by hand. Domain teams and named risk owners stay accountable for their controls and consequential decisions.</p>
     </div>
     <div class="split stagger">
       <div class="split-col ai">
@@ -587,7 +546,7 @@
         <ul>
           <li>Sets expected results before the build: “only admins delete”, so the agent can't redefine it to match its code</li>
           <li>Assesses evidence against risk; unknowns are not passes</li>
-          <li>Can explain the verdict and block release when evidence falls short</li>
+          <li>Can challenge or block a release when agreed quality criteria aren’t met</li>
         </ul>
       </div>
     </div>
@@ -661,14 +620,18 @@
       <span class="close-line">It doesn't change the responsibility to <span class="hl hl-lime">prove</span> that the software is right.</span>
     </h2>
     <p class="close-formula reveal">
-      Define it <b class="c-lime">first</b>, test <b class="c-cyan">low</b>, test <b class="c-pink">by risk</b>.
+      Define it <b class="c-lime">first</b>, test <b class="c-cyan">low</b>, test <b class="c-pink">by risk</b>. <br />
       Agents do the work; people own the verdict.
     </p>
-    <div class="stat-row stagger">
-      <div class="stat"><b>First</b><span>journeys and expectations before the build</span></div>
-      <div class="stat"><b>Low</b><span>lower levels run faster and pinpoint the bug</span></div>
-      <div class="stat"><b>By&nbsp;risk</b><span>depth matched to blast radius, not everything</span></div>
-      <div class="stat"><b>QA&#8209;assured</b><span>independent evidence, owned by people</span></div>
+    <div class="close-start reveal">
+      <p><b>Start small enough to learn.</b> Begin with one meaningful journey, then make the pattern repeatable.</p>
+      <ol aria-label="Five steps to start applying the strategy">
+        <li><b>01</b><span>Choose one journey</span></li>
+        <li><b>02</b><span>Set expectations</span></li>
+        <li><b>03</b><span>Test low; observe</span></li>
+        <li><b>04</b><span>Assure independently</span></li>
+        <li><b>05</b><span>Learn, then expand</span></li>
+      </ol>
     </div>
     <p class="footnote reveal">Tune the levels, risk tiers, gates and AI autonomy to fit your product.</p>
     <p class="sources reveal">Informed by

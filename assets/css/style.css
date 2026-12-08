@@ -36,6 +36,12 @@
 	--lines: light-dark(rgba(79, 70, 229, 0.07), rgba(165, 180, 252, 0.055));
 	--glass-bg: linear-gradient(135deg, light-dark(rgba(99, 102, 241, 0.18), rgba(129, 140, 248, 0.22)), rgba(236, 72, 153, 0.10));
 	--glass-bg-hover: linear-gradient(135deg, light-dark(rgba(99, 102, 241, 0.28), rgba(129, 140, 248, 0.34)), light-dark(rgba(236, 72, 153, 0.16), rgba(236, 72, 153, 0.18)));
+	/* Large floating panels: a quieter tint on dark so they don't glare */
+	--glass-panel: linear-gradient(135deg, light-dark(rgba(99, 102, 241, 0.18), rgba(129, 140, 248, 0.09)), light-dark(rgba(236, 72, 153, 0.10), rgba(236, 72, 153, 0.05)));
+	/* Primary button (light theme; dark uses the glass surface) */
+	--primary-bg: #4f46e5;
+	--primary-bg-hover: #4338ca;
+	--primary-text: #ffffff;
 	--glass-border: light-dark(rgba(79, 70, 229, 0.35), rgba(165, 180, 252, 0.35));
 	--glass-text: light-dark(#3730a3, #e0e7ff);
 	--glass-highlight: light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.18));
@@ -68,6 +74,7 @@
 		--lines: rgba(79, 70, 229, 0.07);
 		--glass-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(236, 72, 153, 0.10));
 		--glass-bg-hover: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(236, 72, 153, 0.16));
+		--glass-panel: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(236, 72, 153, 0.10));
 		--glass-border: rgba(79, 70, 229, 0.35);
 		--glass-text: #3730a3;
 		--glass-highlight: rgba(255, 255, 255, 0.7);
@@ -95,6 +102,7 @@
 		--lines: rgba(165, 180, 252, 0.055);
 		--glass-bg: linear-gradient(135deg, rgba(129, 140, 248, 0.22), rgba(236, 72, 153, 0.10));
 		--glass-bg-hover: linear-gradient(135deg, rgba(129, 140, 248, 0.34), rgba(236, 72, 153, 0.18));
+		--glass-panel: linear-gradient(135deg, rgba(129, 140, 248, 0.09), rgba(236, 72, 153, 0.05));
 		--glass-border: rgba(165, 180, 252, 0.35);
 		--glass-text: #e0e7ff;
 		--glass-highlight: rgba(255, 255, 255, 0.18);
@@ -547,7 +555,7 @@ li:last-child > [data-tip]:focus-visible::after {
 	padding: 0.9rem 1.1rem;
 	border: 1px solid var(--glass-border);
 	border-radius: var(--radius);
-	background: var(--glass-bg), var(--surface);
+	background: var(--glass-panel), var(--surface);
 	-webkit-backdrop-filter: blur(14px) saturate(160%);
 	backdrop-filter: blur(14px) saturate(160%);
 	box-shadow: inset 0 1px 0 var(--glass-highlight), 0 10px 32px -10px var(--glass-glow);
@@ -780,7 +788,7 @@ li:last-child > [data-tip]:focus-visible::after {
 	aspect-ratio: 25 / 17;
 	transform: translateY(-50%);
 	pointer-events: none;
-	opacity: 0.3;
+	opacity: 0.4;
 	/* Fade only the far corner so the floor sinks into the page */
 	-webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%);
 	mask-image: linear-gradient(to bottom, transparent, #000 22%);
@@ -1463,11 +1471,6 @@ body::before {
 	/* Like "cover" plus 15% headroom, without distorting the 16:10 image */
 	background: var(--wash) 30% 40% / auto 115% no-repeat;
 	animation: drift 40s ease-in-out infinite alternate;
-}
-
-/* Fainter washes on dark */
-:root.is-dark body::before {
-	opacity: 0.4;
 }
 
 body::after {
@@ -2881,7 +2884,7 @@ html:has(#deep:not([hidden])) body {
 	border: 1px solid var(--glass-border);
 	border-top: 0;
 	border-radius: 0 0 var(--radius) var(--radius);
-	background: var(--glass-bg), var(--surface);
+	background: var(--glass-panel), var(--surface);
 	-webkit-backdrop-filter: blur(14px) saturate(160%);
 	backdrop-filter: blur(14px) saturate(160%);
 	color: var(--glass-text);
@@ -3201,17 +3204,32 @@ html:has(#deep:not([hidden])) body {
 	height: 2.75rem;
 	padding: 0 1.25rem;
 	border-color: transparent;
-	background: var(--accent);
+	background: var(--primary-bg);
 	-webkit-backdrop-filter: none;
 	backdrop-filter: none;
-	box-shadow: 0 6px 20px -8px var(--accent);
-	color: var(--accent-text);
+	box-shadow: 0 6px 20px -8px var(--primary-bg);
+	color: var(--primary-text);
 }
 
 .button--primary:hover {
-	background: var(--accent-hover);
-	box-shadow: 0 10px 28px -8px var(--accent);
+	background: var(--primary-bg-hover);
+	box-shadow: 0 10px 28px -8px var(--primary-bg);
 	transform: none;
+}
+
+/* Dark: frosted glass instead of a solid fill, so it doesn't glare */
+.is-dark .button--primary {
+	border-color: var(--glass-border);
+	background: var(--glass-bg);
+	-webkit-backdrop-filter: blur(12px) saturate(160%);
+	backdrop-filter: blur(12px) saturate(160%);
+	box-shadow: none;
+	color: var(--glass-text);
+}
+
+.is-dark .button--primary:hover {
+	background: var(--glass-bg-hover);
+	box-shadow: 0 10px 28px -10px var(--glass-glow);
 }
 
 .icon-label {
