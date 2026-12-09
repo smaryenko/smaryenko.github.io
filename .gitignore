@@ -1,2 +1,4 @@
 # Kiro workspace config (local only)
 .kiro/
+
+.DS_store
