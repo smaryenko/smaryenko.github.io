@@ -3,12 +3,15 @@
 // the seasonal decorations on the "S", the responsive-breakpoint test and the
 // Alt/Option selector inspector.
 (() => {
-	// Show the back-to-top button after scrolling past 100px.
+	// Back-to-top button: only offered while the #deep section is open
+	// (the page is short enough otherwise).
 	{
 		const button = document.getElementById('scroll');
+		const deep = document.getElementById('deep');
 		if (button) {
-			const update = () => button.classList.toggle('is-visible', window.scrollY > 100);
+			const update = () => button.classList.toggle('is-visible', Boolean(deep && !deep.hidden) && window.scrollY > 100);
 			window.addEventListener('scroll', update, { passive: true });
+			if (deep) new MutationObserver(update).observe(deep, { attributes: true, attributeFilter: ['hidden'] });
 			update();
 		}
 	}

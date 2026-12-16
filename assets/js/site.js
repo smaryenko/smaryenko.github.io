@@ -273,3 +273,166 @@
 	site.onMediaChange(site.systemDark, apply);
 	apply();
 })();
+
+// Projects carousel loops: copies of the cards sit before and after the real
+// ones, and when scrolling settles inside a copy the row jumps (instantly) to
+// the matching real card.
+(() => {
+	const track = document.getElementById('shelf-track');
+	if (!track) return;
+	const real = [...track.children];
+	const count = real.length;
+	const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+	let timer;
+
+	const step = () => real[1].offsetLeft - real[0].offsetLeft;
+
+	function makeClone(card) {
+		const copy = card.cloneNode(true);
+		copy.removeAttribute('id');
+		copy.classList.add('is-clone', 'is-in');
+		copy.setAttribute('aria-hidden', 'true');
+		copy.inert = true;
+		return copy;
+	}
+
+	const startOf = () => real[0].offsetLeft - parseFloat(getComputedStyle(track).scrollPaddingInlineStart || 0);
+
+	function settle() {
+		if (drag || glide) return;
+		const s = step();
+		if (!s) return;
+		const offset = track.scrollLeft - startOf();
+		const span = s * count;
+		if (offset < -s / 2) track.scrollTo({ left: track.scrollLeft + span, behavior: 'instant' });
+		else if (offset > span - s / 2) track.scrollTo({ left: track.scrollLeft - span, behavior: 'instant' });
+	}
+
+	track.prepend(...real.map(makeClone));
+	track.append(...real.map(makeClone));
+	track.scrollLeft = startOf();
+	track.addEventListener('scroll', () => {
+		clearTimeout(timer);
+		timer = setTimeout(settle, 120);
+	}, { passive: true });
+	addEventListener('resize', () => {
+		const s = step();
+		const i = Math.round((track.scrollLeft - startOf()) / s);
+		track.scrollLeft = startOf() + ((i % count) + count) % count * s;
+	});
+
+	const move = (dir) => track.scrollBy({ left: dir * step(), behavior: reduce.matches ? 'auto' : 'smooth' });
+
+	// Mouse drag scrolls the row like a swipe; touch and trackpads scroll natively.
+	// Snapping is off while dragging and gliding, so the browser never fights the
+	// pointer; the glide to the nearest card is animated here and the loop wrap
+	// runs only once it has finished.
+	let drag = null;
+	let moved = false;
+	let glide = 0;
+	let frame = 0;
+	let pendingX = 0;
+
+	const stopGlide = () => {
+		cancelAnimationFrame(glide);
+		glide = 0;
+	};
+
+	function glideTo(target, velocity) {
+		stopGlide();
+		const from = track.scrollLeft;
+		const dist = target - from;
+		if (reduce.matches || Math.abs(dist) < 1) {
+			track.scrollLeft = target;
+			finish();
+			return;
+		}
+		// Longer throws take a little longer, capped so it never feels sluggish
+		const duration = Math.min(650, 260 + Math.abs(dist) * 0.6 / (1 + Math.abs(velocity)));
+		const t0 = performance.now();
+		const tick = (now) => {
+			const t = Math.min(1, (now - t0) / duration);
+			const eased = 1 - Math.pow(1 - t, 3);
+			track.scrollLeft = from + dist * eased;
+			if (t < 1) glide = requestAnimationFrame(tick);
+			else {
+				glide = 0;
+				finish();
+			}
+		};
+		glide = requestAnimationFrame(tick);
+	}
+
+	function finish() {
+		settle();
+		track.classList.remove('is-dragging');
+	}
+
+	track.addEventListener('pointerdown', (e) => {
+		if (e.pointerType !== 'mouse' || e.button !== 0) return;
+		stopGlide();
+		drag = { x: e.clientX, left: track.scrollLeft, id: e.pointerId, samples: [[performance.now(), e.clientX]] };
+		moved = false;
+	});
+
+	track.addEventListener('pointermove', (e) => {
+		if (!drag || e.pointerId !== drag.id) return;
+		const dx = e.clientX - drag.x;
+		if (!moved && Math.abs(dx) < 5) return;
+		if (!moved) {
+			moved = true;
+			track.classList.add('is-dragging');
+			try { track.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+		}
+		const now = performance.now();
+		drag.samples.push([now, e.clientX]);
+		while (drag.samples.length > 2 && now - drag.samples[0][0] > 100) drag.samples.shift();
+		pendingX = drag.left - dx;
+		if (!frame) {
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				if (drag) track.scrollLeft = pendingX;
+			});
+		}
+	});
+
+	const endDrag = (e) => {
+		if (!drag) return;
+		const d = drag;
+		drag = null;
+		cancelAnimationFrame(frame);
+		frame = 0;
+		if (!moved) return;
+		track.scrollLeft = pendingX;
+		// Pointer speed over the last ~100ms, in px per ms (positive = dragging left)
+		const first = d.samples[0];
+		const last = [performance.now(), e && typeof e.clientX === 'number' ? e.clientX : d.samples[d.samples.length - 1][1]];
+		const dt = Math.max(1, last[0] - first[0]);
+		const velocity = (first[1] - last[1]) / dt;
+		// A quick flick carries on a bit further before settling on a card
+		const s = step();
+		const projected = track.scrollLeft + velocity * 180;
+		let index = Math.round((projected - startOf()) / s);
+		const current = Math.round((track.scrollLeft - startOf()) / s);
+		index = Math.max(current - 2, Math.min(current + 2, index));
+		glideTo(startOf() + index * s, velocity);
+	};
+	track.addEventListener('pointerup', endDrag);
+	track.addEventListener('pointercancel', endDrag);
+	track.addEventListener('lostpointercapture', () => { if (drag) endDrag(); });
+	// A drag must not also open the card under the pointer
+	track.addEventListener('click', (e) => {
+		if (moved) {
+			e.preventDefault();
+			e.stopPropagation();
+			moved = false;
+		}
+	}, true);
+	track.addEventListener('dragstart', (e) => e.preventDefault());
+
+	track.addEventListener('keydown', (e) => {
+		if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+		e.preventDefault();
+		move(e.key === 'ArrowLeft' ? -1 : 1);
+	});
+})();
