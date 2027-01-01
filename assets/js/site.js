@@ -285,7 +285,16 @@
 	const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 	let timer;
 
-	const step = () => real[1].offsetLeft - real[0].offsetLeft;
+	// Cards can sit in one or two rows (column flow); a step is one column
+	const rows = () => getComputedStyle(track).gridTemplateRows.split(' ').filter(Boolean).length || 1;
+	const step = () => {
+		const next = real.find((c) => c.offsetLeft > real[0].offsetLeft);
+		return next ? next.offsetLeft - real[0].offsetLeft : 0;
+	};
+	// With two rows and an odd count, one copy would shift every card a row, so
+	// use two copies on each side; the loop then spans a whole number of columns
+	const copies = count % 2 ? 2 : 1;
+	const span = () => step() * Math.ceil((count * copies) / rows()) / copies;
 
 	function makeClone(card) {
 		const copy = card.cloneNode(true);
@@ -303,13 +312,15 @@
 		const s = step();
 		if (!s) return;
 		const offset = track.scrollLeft - startOf();
-		const span = s * count;
-		if (offset < -s / 2) track.scrollTo({ left: track.scrollLeft + span, behavior: 'instant' });
-		else if (offset > span - s / 2) track.scrollTo({ left: track.scrollLeft - span, behavior: 'instant' });
+		const full = span();
+		if (offset < -s / 2) track.scrollTo({ left: track.scrollLeft + full, behavior: 'instant' });
+		else if (offset > full - s / 2) track.scrollTo({ left: track.scrollLeft - full, behavior: 'instant' });
 	}
 
-	track.prepend(...real.map(makeClone));
-	track.append(...real.map(makeClone));
+	for (let i = 0; i < copies; i++) {
+		track.prepend(...real.map(makeClone));
+		track.append(...real.map(makeClone));
+	}
 	track.scrollLeft = startOf();
 	track.addEventListener('scroll', () => {
 		clearTimeout(timer);
@@ -317,8 +328,10 @@
 	}, { passive: true });
 	addEventListener('resize', () => {
 		const s = step();
+		if (!s) return;
+		const cols = Math.round(span() / s) || 1;
 		const i = Math.round((track.scrollLeft - startOf()) / s);
-		track.scrollLeft = startOf() + ((i % count) + count) % count * s;
+		track.scrollLeft = startOf() + ((i % cols) + cols) % cols * s;
 	});
 
 	const move = (dir) => track.scrollBy({ left: dir * step(), behavior: reduce.matches ? 'auto' : 'smooth' });

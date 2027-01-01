@@ -858,9 +858,10 @@ li:last-child > [data-tip]:focus-visible::after {
 	box-shadow: var(--shadow-hover);
 }
 
-/* Carousel: one row of equal square cards that snaps card by card */
+/* Carousel: one row of equal slim portrait cards that snaps card by card */
 .shelf {
 	--card: max(260px, min(460px, (min(100vw, 1440px) - 8rem) / 2.6, 100svh - 22rem));
+	--card-w: calc(var(--card) * 0.72);
 	--peek: max(2.5rem, calc((100vw - min(100vw, 1100px)) / 2 + 2.5rem));
 	position: relative;
 	min-width: 0;
@@ -906,7 +907,7 @@ li:last-child > [data-tip]:focus-visible::after {
 }
 
 .shelf-track > .project {
-	flex: 0 0 var(--card);
+	flex: 0 0 var(--card-w);
 	height: var(--card);
 	scroll-snap-align: start;
 	/* Fixed-size text block, image takes the rest, so every row lines up */
@@ -979,7 +980,10 @@ li:last-child > [data-tip]:focus-visible::after {
 }
 
 @media (max-width: 720px) {
-	.shelf { --card: max(260px, min(360px, 86vw, 100svh - 25rem)); --peek: 1.25rem; }
+	.shelf { --card: auto; --card-w: min(300px, 74vw); --peek: 1.25rem; }
+	/* Mobile: image keeps its own 16:10 shape and the card grows to fit it */
+	.shelf-track > .project { grid-template-rows: auto auto; }
+	.shelf-track .project-image { aspect-ratio: 16 / 10; }
 	.shelf-track { gap: 1rem; padding-bottom: 2rem; }
 	.shelf-track { -webkit-mask-image: none; mask-image: none; }
 }
@@ -3531,6 +3535,216 @@ html:has(#deep:not([hidden])) body {
 	}
 
 	.footer {
-		padding: 0.75rem 0 1rem;
+		padding: 0.5rem 0 0.75rem;
 	}
+	.hero h1 {
+		font-size: clamp(1.75rem, 5vw, 2.5rem);
+	}
+	.hero .role {
+		margin-top: 0.5rem;
+		font-size: 0.95rem;
+	}
+	.hero-actions {
+		margin-top: 1.25rem;
+		padding-top: 0;
+	}
+	.hero .icons {
+		margin-top: 1rem;
+	}
+	.section-head {
+		margin-bottom: 0;
+	}
+	.section-head h2 {
+		font-size: 1.35rem;
+	}
+	.section-head p {
+		margin-top: 0.25rem;
+		font-size: 0.85rem;
+	}
+}
+/* Short landscape screens: fixed-height section, wide cards with the picture on the left */
+@media (max-height: 560px) and (orientation: landscape) {
+	.projects {
+		height: calc(100vh - 4rem);
+		height: calc(100svh - 4rem);
+		height: calc(100dvh - 4rem);
+		min-height: 0;
+		overflow: hidden;
+		padding-bottom: 0;
+		justify-content: flex-start;
+		padding-top: max(1rem, env(safe-area-inset-top));
+	}
+	.projects .container {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		min-height: 0;
+	}
+	.section-head {
+		padding-right: 3.5rem;
+	}
+	.section-head p {
+		line-height: 1.35;
+	}
+	.shelf {
+		--card-w: min(420px, 62vw);
+		flex: 1 1 0;
+		display: flex;
+		min-height: 0;
+		container-type: size;
+	}
+	.shelf-track {
+		flex: 1;
+		align-items: stretch;
+		min-height: 0;
+		padding-top: 0.25rem;
+		padding-bottom: 0.5rem;
+	}
+	.shelf-track > .project {
+		/* Card height = shelf height minus the track's top and bottom padding */
+		height: calc(100cqh - 0.75rem);
+		min-height: 0;
+		grid-template-columns: 42% minmax(0, 1fr);
+		grid-template-rows: minmax(0, 1fr);
+	}
+	.shelf-track .project-image {
+		position: relative;
+		aspect-ratio: auto;
+		height: auto;
+		min-height: 0;
+		overflow: hidden;
+	}
+	.shelf-track .project-image img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	.shelf-track .project-image--wordmark img {
+		margin: auto;
+		width: 80%;
+		height: auto;
+	}
+	.shelf-track .project-body {
+		min-height: 0;
+		overflow: hidden;
+		justify-content: flex-start;
+	}
+	.shelf-track .project-body h4 {
+		font-size: 0.95rem;
+	}
+	.shelf-track .project-body p {
+		font-size: 0.78rem;
+		-webkit-line-clamp: 5;
+		line-clamp: 5;
+		height: auto;
+		max-height: calc(5em * 1.45);
+		flex: 0 1 auto;
+		min-height: 0;
+	}
+	.footer {
+		padding: 0.5rem 0 0.75rem;
+	}
+	.footer .icons a,
+	.footer .icons button {
+		width: 2.75rem;
+		height: 2.75rem;
+	}
+}
+/* Portrait phones: section and footer fill the screen exactly, the card stretches into the free space */
+@media (max-width: 720px) and (orientation: portrait) {
+	.projects {
+		/* Fixed height so the cards can't push the footer off screen */
+		height: calc(100vh - 4.75rem);
+		height: calc(100svh - 4.75rem);
+		height: calc(100dvh - 4.75rem);
+		min-height: 0;
+		overflow: hidden;
+		padding-bottom: 0;
+		/* Heading and cards sit together in the middle of the free space */
+		justify-content: center;
+		/* Clear the notch / status bar */
+		padding-top: max(2.5rem, calc(env(safe-area-inset-top) + 1.5rem));
+	}
+	.projects .container {
+		flex: 0 1 auto;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		min-height: 0;
+	}
+	.section-head {
+		margin-bottom: 0;
+		/* Keep clear of the theme button */
+		padding-right: 3rem;
+	}
+	.section-head h2 {
+		font-size: 1.5rem;
+	}
+	.section-head p {
+		margin-top: 0.25rem;
+		font-size: 0.85rem;
+		line-height: 1.4;
+	}
+	.shelf {
+		flex: 0 1 auto;
+		display: flex;
+		min-height: 0;
+	}
+	.shelf-track {
+		flex: 1;
+		align-items: stretch;
+		min-height: 0;
+		padding-bottom: 0.5rem;
+	}
+	.shelf-track {
+		align-items: flex-start;
+	}
+	.shelf-track > .project {
+		height: auto;
+		max-height: 100%;
+		grid-template-rows: auto auto;
+		min-height: 0;
+	}
+	.shelf-track .project-body p {
+		-webkit-line-clamp: 5;
+		line-clamp: 5;
+		height: calc(5em * 1.45);
+	}
+	/* The picture fills whatever height is left and never sizes the card */
+	.shelf-track .project-image {
+		position: relative;
+		aspect-ratio: auto;
+		height: clamp(5rem, 100dvh - 32rem, min(300px, 74vw) * 0.625);
+		min-height: 0;
+		overflow: hidden;
+	}
+	.shelf-track .project-image img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	.shelf-track .project-image--wordmark img {
+		inset: 0;
+		margin: auto;
+		width: 70%;
+		height: auto;
+	}
+	.footer {
+		padding: 0.75rem 0 1.25rem;
+	}
+}
+/* Wide wordmark logos: smaller and centred on their tile */
+.shelf-track .project-image--wordmark img {
+	width: 70%;
+	height: auto;
+	padding: 0;
+	margin: auto;
+}
+
+/* Pictures stay centred in their frame */
+.shelf-track .project-image img {
+	object-position: 50% 50%;
 }
