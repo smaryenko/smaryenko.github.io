@@ -3093,6 +3093,8 @@ html:has(#deep:not([hidden])) body {
 .si-failing { color: var(--fail); }
 
 .si-issues { font-size: 0.8rem; }
+.si-dare { margin: 0.75rem 0 0; font-size: 0.68rem; line-height: 1.4; text-align: center; }
+@media (hover: hover) and (pointer: fine) { .si-dare-ps { display: none; } }
 .si-group { margin-top: 0.4rem; }
 .si-group:first-child { margin-top: 0; }
 .si-issue-row { margin: 0.2rem 0; }
@@ -3128,7 +3130,7 @@ html:has(#deep:not([hidden])) body {
 	/* Keep the centred-title balance with the larger touch close button. */
 	.si-head { grid-template-columns: 44px 1fr 44px; }
 	.si-expanded {
-		width: calc(100vw - 1.5rem);
+		width: min(calc(100vw - 1.5rem), 420px);
 		padding: calc(0.6rem + env(safe-area-inset-top, 0px)) 0.75rem 0.75rem;
 	}
 	.si-run { gap: 0.3rem; margin-bottom: 0.5rem; }
@@ -3747,4 +3749,58 @@ html:has(#deep:not([hidden])) body {
 /* Pictures stay centred in their frame */
 .shelf-track .project-image img {
 	object-position: 50% 50%;
+}
+/* Preview frames: 4:3 on every screen so the pictures are never cropped */
+.shelf-track > .project {
+	height: auto;
+	grid-template-rows: auto auto;
+	align-self: flex-start;
+}
+.shelf-track .project-image {
+	position: relative;
+	aspect-ratio: 4 / 3;
+	height: auto;
+	min-height: 0;
+	overflow: hidden;
+}
+.shelf-track .project-image img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-position: 50% 50%;
+}
+.shelf-track .project-image--wordmark img {
+	margin: auto;
+	width: 70%;
+	height: auto;
+}
+@media (max-width: 720px) and (orientation: portrait) {
+	.shelf-track .project-image {
+		height: auto;
+	}
+}
+@media (max-width: 720px) and (orientation: portrait) and (max-height: 700px) {
+	.shelf-track .project-body p {
+		-webkit-line-clamp: 4;
+		line-clamp: 4;
+		height: calc(4em * 1.45);
+	}
+}
+@media (max-height: 560px) and (orientation: landscape) {
+	.shelf-track {
+		/* Picture as tall as the card, 4:3 wide, text column beside it */
+		--img-h: calc(100cqh - 0.75rem);
+		--card-w: min(calc(var(--img-h) * 4 / 3 + 15rem), 80vw);
+	}
+	.shelf-track > .project {
+		height: var(--img-h);
+		align-self: stretch;
+		grid-template-columns: calc(var(--img-h) * 4 / 3) minmax(0, 1fr);
+		grid-template-rows: minmax(0, 1fr);
+	}
+	.shelf-track .project-image {
+		height: 100%;
+		aspect-ratio: auto;
+	}
 }

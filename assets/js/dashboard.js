@@ -144,7 +144,10 @@
 					'<p class="si-issue-row"><span class="si-issue-k">Muted</span> <span class="si-muted">0</span></p>' +
 					'<p class="si-id-list si-muted-list report-dim"></p>' +
 				'</div>' +
-			'</div>';
+			'</div>' +
+			'<p class="si-dare report-dim">This site contains ' + ALL.length +
+				' easter eggs.<br>Would you dare to find all of them without AI?' +
+				'<span class="si-dare-ps"><br>P.S. Better try on desktop.</span></p>';
 
 		expanded.querySelector('.si-close').addEventListener('click', toggle);
 
